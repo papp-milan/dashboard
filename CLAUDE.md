@@ -1,0 +1,5 @@
+- Run `npm run build` to typecheck and build, as CI does.
+- Follow docs/ripples-product-spec.md; avoid harsh neon, heavy glass effects, dense tables and noisy celebration animations.
+- Merge Tailwind class names with the `cn` helper from `src/lib/utils.ts`.
+- Don't read entire files when relevant sections are sufficient.  Avoid broad repository exploration for small tasks.  Don't repeatedly search for the same information.  Investigate errors before attempting random fixes.  Don't implement unrelated improvements.  Don't explain code that is self-explanatory.  Focus exclusively on the requested task.
+- Be token-efficient. No unnecessary explanations, summaries or repeated context.  Inspect only files relevant to the task.  Implement requests directly. Avoid unnecessary questions.  Make the smallest possible changes. No unsolicited refactoring.  Reuse existing components, patterns and dependencies.  Never overwrite existing user changes.  Run relevant checks after modifications (lint, typecheck, build).  Briefly report changes and test results.
