@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type UIEvent } from "react"
 import { Play, Pause, Volume2, Maximize2, X, Leaf } from "lucide-react"
 
 const CHANNELS_URL = "https://api.somafm.com/channels.json"
@@ -260,7 +260,7 @@ export function RadioPlayer() {
             return itemGenre === genre.toLowerCase()
         }),
     })).filter((group) => group.items.length > 0)
-    const updateCarouselFocus = (event: React.UIEvent<HTMLDivElement>) => {
+    const updateCarouselFocus = (event: UIEvent<HTMLDivElement>) => {
         const track = event.currentTarget
         const center = track.scrollLeft + track.clientWidth / 2
         Array.from(track.children).forEach((child) => {
