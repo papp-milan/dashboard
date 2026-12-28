@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/jersey-10": "^6.0.0",
     "@radix-ui/react-slot": "^1.2.3",
     "@react-three/fiber": "^9.8.2",
     "class-variance-authority": "^0.7.1",
