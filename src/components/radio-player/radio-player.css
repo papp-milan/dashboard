@@ -485,6 +485,11 @@
 .radio-board-top img:nth-child(1) { width: calc(24 * var(--p)); margin-bottom: calc(3 * var(--p)); }
 .radio-board-top img:nth-child(2) { width: calc(19 * var(--p)); margin-bottom: calc(3 * var(--p)); }
 .radio-board-top img:nth-child(3) { width: calc(38 * var(--p)); margin: 0 calc(8 * var(--p)) calc(-1 * var(--p)) auto; }
+.radio-cat { transform-origin: bottom; animation: radio-breathe 4s ease-in-out infinite; }
+@keyframes radio-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.05); }
+}
 .radio-board-leaf { position: absolute; top: calc(-9 * var(--p)); right: calc(-9 * var(--p)); width: calc(23 * var(--p)); }
 .radio-board {
   position: relative;
@@ -498,9 +503,7 @@
   box-shadow: 0 0 0 3px var(--wood-dark), inset 0 3px rgba(255, 255, 255, .05);
 }
 .radio-board h2 { color: var(--radio-cream); font: 400 26px/1 var(--pixel-font); letter-spacing: .05em; }
-.radio-board-body { display: flex; align-items: flex-start; gap: 24px; margin-top: 16px; }
-.radio-board-body > .station-cover { width: 132px; flex: none; }
-.radio-board-info { min-width: 0; flex: 1; }
+.radio-board-body { margin-top: 16px; }
 .radio-board-info h1,
 .radio-board-info p,
 .radio-board-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -640,7 +643,6 @@
 @media (min-width: 1750px) and (min-height: 900px) {
   .radio-shop { --p: 4px; }
   .radio-board { width: 580px; padding: 26px 34px 24px; }
-  .radio-board-body > .station-cover { width: 170px; }
   .radio-board-info h1 { font-size: 32px; }
   .radio-board-controls { margin-top: 20px; }
 }
@@ -662,7 +664,6 @@
   .radio-cabinet { height: calc(12 * var(--p)); }
   .radio-board { padding-block: 12px 8px; }
   .radio-board-body { margin-top: 10px; }
-  .radio-board-body > .station-cover { width: 112px; }
   .radio-tabs { padding: 12px 0 8px; }
   .radio-sign strong { font-size: 40px; }
 }
@@ -677,8 +678,6 @@
   .radio-sign-open { font-size: 20px; }
   .radio-shop-stage { flex-direction: column; align-items: center; justify-content: flex-end; padding: 14px 16px 0; }
   .radio-board { width: min(100%, 480px); padding: 16px; }
-  .radio-board-body { gap: 16px; }
-  .radio-board-body > .station-cover { width: 96px; }
   .radio-board-info h1 { font-size: 21px; }
   .radio-board-controls { gap: 10px; }
   .radio-sleeve .station-cover,
@@ -694,6 +693,7 @@
   .radio-equalizer-bar { transition: none !important; }
   .radio-lantern,
   .radio-chime,
+  .radio-cat,
   .radio-shop-foliage img,
   .radio-mini-cover::before,
   .radio-deck-record { animation: none; }
