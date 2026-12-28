@@ -260,6 +260,18 @@ export function RadioPlayer() {
             return itemGenre === genre.toLowerCase()
         }),
     })).filter((group) => group.items.length > 0)
+    useEffect(() => {
+        if (!isFullscreen) return
+        const frame = window.requestAnimationFrame(() => {
+            document.querySelectorAll<HTMLDivElement>(".radio-shop-carousel").forEach((rail) => {
+                const active = rail.querySelector<HTMLElement>(".radio-shop-sleeve.is-current")
+                if (active) rail.scrollLeft = active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2
+                updateCarouselFocus({ currentTarget: rail } as UIEvent<HTMLDivElement>)
+            })
+        })
+        return () => window.cancelAnimationFrame(frame)
+    }, [isFullscreen, channel.id, channels])
+
     const updateCarouselFocus = (event: UIEvent<HTMLDivElement>) => {
         const track = event.currentTarget
         const center = track.scrollLeft + track.clientWidth / 2
