@@ -249,14 +249,26 @@ export function RadioPlayer() {
     )
 
 
-    const genres = ["All", "Ambient", "Electronic", "Chill", "Indie", "Experimental"]
-    const visibleChannels = channels.filter((item) => {
-        if (genreFilter === "All") return true
-        const genre = (item.genre || "").toLowerCase()
-        return genre.includes(genreFilter.toLowerCase()) ||
-            (genreFilter === "Chill" && /lounge|downtempo|relax|sleep/.test(genre)) ||
-            (genreFilter === "Experimental" && /idm|noise|avant|experimental/.test(genre))
-    })
+    const genreGroups = Array.from(new Set(channels.map((item) => {
+        const raw = (item.genre || "Other").split("|")[0].trim()
+        return raw ? raw.replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : "Other"
+    }))).sort((a, b) => a.localeCompare(b))
+    const groupedChannels = genreGroups.map((genre) => ({
+        genre,
+        items: channels.filter((item) => {
+            const itemGenre = (item.genre || "Other").split("|")[0].trim().toLowerCase()
+            return itemGenre === genre.toLowerCase()
+        }),
+    })).filter((group) => group.items.length > 0)
+    const updateCarouselFocus = (event: React.UIEvent<HTMLDivElement>) => {
+        const track = event.currentTarget
+        const center = track.scrollLeft + track.clientWidth / 2
+        Array.from(track.children).forEach((child) => {
+            const card = child as HTMLElement
+            const cardCenter = card.offsetLeft + card.offsetWidth / 2
+            card.dataset.center = String(Math.abs(center - cardCenter) < card.offsetWidth * 0.52)
+        })
+    }
     const openShop = () => { setIsFullscreen(true); setGenreFilter("All") }
     const renderMiniShelf = () => (
         <div className="radio-mini-shelf" aria-label="Browse SomaFM stations">
@@ -311,7 +323,9 @@ export function RadioPlayer() {
                                         <strong>{channel.title}</strong>
                                         <small>{track.title}</small>
                                     </div>
-                                    <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
+                                    <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
+                                    <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
+                                <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
                                         {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
                                     </button>
                                 </div>
@@ -406,25 +420,32 @@ export function RadioPlayer() {
                         <section className="radio-shop-browse">
                             <div className="radio-shop-shelf-heading">
                                 <div><span className="radio-shop-section-label">THE COLLECTION</span><h2>Browse the records</h2></div>
-                                <span className="radio-shop-count">{channels.length} STATIONS</span>
+                                <span className="radio-shop-count">{channels.length} STATIONS · {genreGroups.length} SHELVES</span>
                             </div>
-                            <div className="radio-shop-genres" role="group" aria-label="Filter stations by genre">
-                                {genres.map((genre) => <button key={genre} type="button" onClick={() => setGenreFilter(genre)} className={genreFilter === genre ? "active" : ""}>{genre}</button>)}
+                            <div className="radio-shop-genre-shelves">
+                                {groupedChannels.map((group) => (
+                                    <section className="radio-shop-genre-row" key={group.genre}>
+                                        <div className="radio-shop-genre-heading">
+                                            <h3>{group.genre}</h3>
+                                            <span>{String(group.items.length).padStart(2, "0")} RECORDS</span>
+                                        </div>
+                                        <div className="radio-shop-wood-shelf">
+                                            <div className="radio-shop-carousel" onScroll={updateCarouselFocus} onLoad={updateCarouselFocus}>
+                                                {group.items.map((item) => (
+                                                    <button key={item.id} type="button" onClick={() => selectChannel(item)} data-center={item.id === channel.id ? "true" : "false"} className={"radio-shop-sleeve " + (item.id === channel.id ? "is-current" : "")} aria-pressed={item.id === channel.id}>
+                                                        <span className="radio-shop-sleeve-art"><img src={item.xlimage || item.largeimage || item.image} alt="" loading="lazy"/><i/></span>
+                                                        <span className="radio-shop-sleeve-title">{item.title}</span>
+                                                        <span className="radio-shop-sleeve-genre">{item.description || group.genre}</span>
+                                                        {item.id === channel.id && <span className="radio-shop-playing-tag">NOW PLAYING</span>}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <div className="radio-shop-shelf-front"/>
+                                        </div>
+                                    </section>
+                                ))}
                             </div>
-                            <div className="radio-shop-shelf">
-                                <div className="radio-shop-record-grid">
-                                    {visibleChannels.map((item) => (
-                                        <button key={item.id} type="button" onClick={() => selectChannel(item)} className={"radio-shop-sleeve " + (item.id === channel.id ? "is-current" : "")} aria-pressed={item.id === channel.id}>
-                                            <span className="radio-shop-sleeve-art"><img src={item.xlimage || item.largeimage || item.image} alt="" loading="lazy"/><i/></span>
-                                            <span className="radio-shop-sleeve-title">{item.title}</span>
-                                            <span className="radio-shop-sleeve-genre">{item.genre?.split("|")[0] || "SomaFM"}</span>
-                                            {item.id === channel.id && <span className="radio-shop-playing-tag">NOW PLAYING</span>}
-                                        </button>
-                                    ))}
-                                </div>
-                                {visibleChannels.length === 0 && <p className="radio-shop-empty">No records in this section yet.</p>}
-                            </div>
-                            <p className="radio-shop-hint">PICK A RECORD TO TUNE IN · ALL CHANNELS STREAM DIRECTLY FROM SOMAFM</p>
+                            <p className="radio-shop-hint">SCROLL SIDEWAYS TO BROWSE · PICK A RECORD TO TUNE IN</p>
                         </section>
                     </main>
                     <footer className="radio-shop-footer relative z-10 flex items-center justify-between px-5 py-4 sm:px-9">
