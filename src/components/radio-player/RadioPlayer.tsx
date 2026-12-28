@@ -312,6 +312,8 @@ export function RadioPlayer() {
                             <div className="radio-mini-shop">
                                 <div className="radio-shop-vines radio-shop-vines-left" />
                                 <div className="radio-shop-vines radio-shop-vines-right" />
+                            <div className="radio-mini-foliage" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
+                                <div className="radio-mini-foliage" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
                                 <div className="radio-mini-topline">
                                     <span><Leaf size={11}/> SOMAFM LISTENING CORNER</span>
                                     <button type="button" onClick={openShop} aria-label="Open record shop"><Maximize2 size={15}/></button>
@@ -323,7 +325,6 @@ export function RadioPlayer() {
                                         <strong>{channel.title}</strong>
                                         <small>{track.title}</small>
                                     </div>
-                                    <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
                                     <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
                                 <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
                                         {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
@@ -351,6 +352,7 @@ export function RadioPlayer() {
                                     <small>{track.title} · {track.artist}</small>
                                 </div>
                                 {renderEqualizer()}
+                                    <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
                                 <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
                                     {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
                                 </button>
