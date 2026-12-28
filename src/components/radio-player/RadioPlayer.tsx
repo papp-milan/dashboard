@@ -251,7 +251,7 @@ export function RadioPlayer() {
 
     const genreGroups = Array.from(new Set(channels.map((item) => {
         const raw = (item.genre || "Other").split("|")[0].trim()
-        return raw ? raw.replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : "Other"
+        return raw ? raw.replace(/\b\w/g, (letter) => letter.toUpperCase()) : "Other"
     }))).sort((a, b) => a.localeCompare(b))
     const groupedChannels = genreGroups.map((genre) => ({
         genre,
