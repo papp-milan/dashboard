@@ -1,6 +1,7 @@
 import {Button} from "@/components/ui/button"
 import {Globe} from "@/components/globe/Globe.tsx"
 import {RadioPlayer} from "@/components/radio-player/RadioPlayer.tsx"
+import {About} from "@/components/about/About.tsx"
 import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover"
 import {ExternalLink} from "lucide-react"
 
@@ -180,6 +181,9 @@ export default function App() {
             </div>
 
             <RadioPlayer />
+
+            {/* Bottom right about */}
+            <About />
 
             {/* Foreground content */}
             <section className="relative z-10 flex flex-col items-center gap-6 text-center">

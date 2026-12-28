@@ -253,16 +253,19 @@
 .radio-mini-foliage .leaf-r5 { top: -17px; right: 84px; width: 40px; }
 .radio-mini-foliage .leaf-r6 { right: 150px; bottom: -18px; width: 46px; }
 
-/* Leave room for the dashboard links in the bottom-left corner. */
+/* Leave room for the dashboard links on the left and the about button on the right. */
 @media (max-width: 1180px) {
-  .radio-mini-desktop { right: 76px; left: 220px; width: auto; transform: none; }
+  .radio-mini-desktop { right: 96px; left: 220px; width: auto; transform: none; }
 }
 @media (max-width: 860px) {
-  .radio-mini-desktop { right: 12px; left: 170px; padding-inline: 16px; }
+  .radio-mini-desktop { right: 88px; left: 170px; padding-inline: 16px; }
   .radio-mini-desktop .radio-equalizer,
   .radio-mini-desktop :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2) { display: none; }
   .radio-mini-desktop .radio-mini-row { gap: 12px; }
   .radio-mini-desktop .radio-volume input { width: 70px; }
+}
+@media (max-width: 767px) {
+  .radio-mini-desktop { right: 72px; left: 124px; }
 }
 
 /* ---------- Quick links popover ---------- */
