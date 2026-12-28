@@ -4,6 +4,10 @@ import {RadioPlayer} from "@/components/radio-player/RadioPlayer.tsx"
 import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover"
 import {ExternalLink} from "lucide-react"
 
+const QUICK_LINKS_FOLIAGE = [
+    ["crown", "leaf-tr"], ["sprig", "leaf-tl"], ["sprig", "leaf-t"], ["bush", "leaf-br"], ["sprig", "leaf-bl"],
+]
+
 export default function App() {
     return (
         <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-6 text-foreground">
@@ -66,10 +70,16 @@ export default function App() {
                     <PopoverContent
                         side="top"
                         align="start"
-                        className="z-[110] w-52 border-[#493E35] bg-[#211D1A]/95 text-[#F0E8DC] backdrop-blur-xl"
+                        sideOffset={16}
+                        className="radio-mini quick-links z-[110] w-56"
                     >
-                        <div className="flex flex-col gap-1">
-                            <p className="mb-2 px-2 text-xs font-medium uppercase tracking-widest text-[#A89B8D]">
+                        <div className="quick-links-foliage" aria-hidden="true">
+                            {QUICK_LINKS_FOLIAGE.map(([sprite, position]) => (
+                                <img key={position} src={`/radio/${sprite}.png`} className={position} alt="" />
+                            ))}
+                        </div>
+                        <div className="relative flex flex-col gap-1">
+                            <p className="quick-links-title">
                                 Quick Links
                             </p>
 
@@ -83,10 +93,10 @@ export default function App() {
                                     href={link.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-between rounded-md px-2 py-2 text-sm transition-colors hover:bg-white/10"
+                                    className="quick-links-item"
                                 >
                                     {link.label}
-                                    <ExternalLink className="h-3.5 w-3.5 opacity-50" />
+                                    <ExternalLink size={14} />
                                 </a>
                             ))}
                         </div>

@@ -265,6 +265,35 @@
   .radio-mini-desktop .radio-volume input { width: 70px; }
 }
 
+/* ---------- Quick links popover ---------- */
+.quick-links {
+  position: relative;
+  padding: 18px 14px 14px;
+  border: 3px solid var(--wood-ink);
+  border-radius: 0;
+  box-shadow: inset 0 3px var(--wood-hi), inset 0 6px var(--wood-dark), 0 10px 26px rgba(0, 0, 0, .45);
+}
+.quick-links-title { margin-bottom: 4px; padding: 0 8px; color: var(--radio-cream); font: 400 22px/1 var(--pixel-font); }
+.quick-links-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.quick-links-item svg { color: var(--radio-cream); }
+.quick-links-item:is(:hover, :focus-visible) { background: rgba(243, 211, 160, .12); }
+.quick-links-item:focus-visible { outline: 2px solid var(--radio-cream); }
+.quick-links-foliage { pointer-events: none; }
+.quick-links-foliage img { position: absolute; }
+.quick-links-foliage .leaf-tr { top: -40px; right: -42px; width: 81px; transform: scaleX(-1); }
+.quick-links-foliage .leaf-tl { top: -26px; left: -18px; width: 46px; }
+.quick-links-foliage .leaf-t { top: -24px; left: 22px; width: 46px; transform: scaleX(-1); }
+.quick-links-foliage .leaf-br { right: -40px; bottom: -8px; width: 60px; transform: scaleX(-1); }
+.quick-links-foliage .leaf-bl { bottom: -18px; left: -20px; width: 46px; }
+
 /* ---------- Mobile drawer ---------- */
 .radio-drawer {
   position: fixed;
