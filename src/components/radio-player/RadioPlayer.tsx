@@ -432,7 +432,7 @@ export function RadioPlayer() {
                                         <div className="radio-shop-wood-shelf">
                                             <div className="radio-shop-carousel" onScroll={updateCarouselFocus} onLoad={updateCarouselFocus}>
                                                 {group.items.map((item) => (
-                                                    <button key={item.id} type="button" onClick={() => selectChannel(item)} data-center={item.id === channel.id ? "true" : "false"} className={"radio-shop-sleeve " + (item.id === channel.id ? "is-current" : "")} aria-pressed={item.id === channel.id}>
+                                                    <button key={item.id} type="button" onClick={(event) => { const card = event.currentTarget; const rail = card.parentElement; rail?.scrollTo({ left: card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2, behavior: "smooth" }); selectChannel(item) }} data-center={item.id === channel.id ? "true" : "false"} className={"radio-shop-sleeve " + (item.id === channel.id ? "is-current" : "")} aria-pressed={item.id === channel.id}>
                                                         <span className="radio-shop-sleeve-art"><img src={item.xlimage || item.largeimage || item.image} alt="" loading="lazy"/><i/></span>
                                                         <span className="radio-shop-sleeve-title">{item.title}</span>
                                                         <span className="radio-shop-sleeve-genre">{item.description || group.genre}</span>
