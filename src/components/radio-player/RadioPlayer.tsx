@@ -53,7 +53,6 @@ export function RadioPlayer() {
     const [isLoading, setIsLoading] = useState(false)
     const [isMobileOpen, setIsMobileOpen] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
-    const [genreFilter, setGenreFilter] = useState("All")
     const [volume, setVolume] = useState(25)
     const [error, setError] = useState<string | null>(null)
 
@@ -112,7 +111,6 @@ export function RadioPlayer() {
         const onKey = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 setIsFullscreen(false)
-                setGenreFilter("All")
             }
         }
         window.addEventListener("keydown", onKey)
@@ -281,7 +279,7 @@ export function RadioPlayer() {
             card.dataset.center = String(Math.abs(center - cardCenter) < card.offsetWidth * 0.52)
         })
     }
-    const openShop = () => { setIsFullscreen(true); setGenreFilter("All") }
+    const openShop = () => { setIsFullscreen(true) }
     const renderMiniShelf = () => (
         <div className="radio-mini-shelf" aria-label="Browse SomaFM stations">
             <div className="radio-mini-shelf-row">
