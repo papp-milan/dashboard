@@ -45,7 +45,6 @@ export function RadioPlayer() {
     const mobileBars = useRef<(HTMLDivElement | null)[]>([])
     const desktopBars = useRef<(HTMLDivElement | null)[]>([])
     const frameRef = useRef(0)
-    const resumeAfterChange = useRef(false)
 
     const [channels, setChannels] = useState<Channel[]>(FALLBACK_CHANNELS)
     const [channel, setChannel] = useState<Channel>(FALLBACK_CHANNELS[0])
@@ -98,15 +97,9 @@ export function RadioPlayer() {
     useEffect(() => {
         const audio = audioRef.current
         if (!audio) return
-        audio.src = streamUrl
-        audio.load()
-        if (resumeAfterChange.current) {
-            resumeAfterChange.current = false
-            setIsLoading(true)
-            void audio.play().catch((err: unknown) => {
-                setIsLoading(false)
-                setError(err instanceof Error ? err.message : "Wiedergabe fehlgeschlagen")
-            })
+        if (audio.src !== streamUrl) {
+            audio.src = streamUrl
+            audio.load()
         }
     }, [streamUrl])
 
@@ -129,12 +122,25 @@ export function RadioPlayer() {
     const selectChannel = (next: Channel) => {
         setIsChannelMenuOpen(false)
         if (next.id === channel.id) return
-        resumeAfterChange.current = isPlaying
-        setIsLoading(isPlaying)
+        const shouldResume = isPlaying
+        const audio = audioRef.current
         setError(null)
         setTrack({ title: next.title, artist: "SomaFM" })
         setChannel(next)
         setIsMobileOpen(false)
+        if (audio) {
+            const nextStream = "https://ice1.somafm.com/" + next.id + "-128-mp3"
+            audio.pause()
+            audio.src = nextStream
+            audio.load()
+            if (shouldResume) {
+                setIsLoading(true)
+                void audio.play().catch((err: unknown) => {
+                    setIsLoading(false)
+                    setError(err instanceof Error ? err.message : "Wiedergabe fehlgeschlagen")
+                })
+            }
+        }
     }
 
     const handleVolumeChange = (value: number) => {
