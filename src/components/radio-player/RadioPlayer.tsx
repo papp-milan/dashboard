@@ -457,12 +457,11 @@ export function RadioPlayer() {
                                 <div className="radio-board-top" aria-hidden="true">
                                     <img src="/radio/goldrecord.png" alt="" />
                                     <img src="/radio/poster.png" alt="" />
-                                    <img src="/radio/cat.png" alt="" />
+                                    <img className="radio-cat" src="/radio/cat.png" alt="" />
                                 </div>
                                 <img className="radio-board-leaf" src="/radio/sprig.png" alt="" />
                                 <h2>NOW PLAYING</h2>
                                 <div className="radio-board-body">
-                                    <StationCover src={getCover(channel)} title={channel.title} />
                                     <div className="radio-board-info">
                                         <h1>{channel.title}</h1>
                                         <p>{track.title}</p>
