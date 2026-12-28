@@ -605,3 +605,136 @@
   .radio-shop-mobile .radio-mini-play { width:33px; height:33px; }
   .radio-mini-foliage { inset:-25px -20px; }
 }
+
+
+/* --- Radio player visual pass: foliage is a loose illustrated canopy, not a frame. --- */
+.radio-mini-shop {
+  overflow:visible !important;
+  border-radius:2px !important;
+  background:linear-gradient(180deg,rgba(65,49,34,.97),rgba(39,34,25,.98)) !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px rgba(255,230,190,.12) !important;
+}
+.radio-mini-shop:before,.radio-mini-shop:after { display:none !important; }
+.radio-mini-foliage {
+  position:absolute !important;
+  z-index:0 !important;
+  inset:-37px -48px !important;
+  overflow:visible;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 42px 19px at 5% 13%,#9cae62 0 96%,transparent 100%),
+    radial-gradient(ellipse 37px 17px at 14% 4%,#547d48 0 96%,transparent 100%),
+    radial-gradient(ellipse 42px 18px at 27% 0%,#789653 0 96%,transparent 100%),
+    radial-gradient(ellipse 36px 17px at 43% 2%,#426e45 0 96%,transparent 100%),
+    radial-gradient(ellipse 43px 18px at 60% 0%,#9eaa60 0 96%,transparent 100%),
+    radial-gradient(ellipse 38px 17px at 78% 3%,#527947 0 96%,transparent 100%),
+    radial-gradient(ellipse 43px 19px at 94% 13%,#8da45a 0 96%,transparent 100%),
+    radial-gradient(ellipse 19px 42px at 1% 38%,#416e43 0 96%,transparent 100%),
+    radial-gradient(ellipse 18px 39px at 99% 38%,#698d4b 0 96%,transparent 100%),
+    radial-gradient(ellipse 40px 18px at 4% 88%,#789653 0 96%,transparent 100%),
+    radial-gradient(ellipse 38px 17px at 19% 99%,#416b42 0 96%,transparent 100%),
+    radial-gradient(ellipse 43px 19px at 38% 100%,#9aa85d 0 96%,transparent 100%),
+    radial-gradient(ellipse 38px 17px at 59% 100%,#507846 0 96%,transparent 100%),
+    radial-gradient(ellipse 42px 19px at 79% 99%,#829b52 0 96%,transparent 100%),
+    radial-gradient(ellipse 40px 18px at 96% 87%,#456f43 0 96%,transparent 100%);
+  filter:drop-shadow(2px 3px 1px rgba(0,0,0,.32));
+}
+.radio-mini-foliage i {
+  position:absolute; display:block; width:45px; height:23px;
+  border-radius:100% 0 100% 0;
+  background:linear-gradient(145deg,#b2bd70 0%,#6f914d 48%,#315b3c 100%);
+  box-shadow:inset -3px -2px rgba(25,49,29,.32),2px 3px 3px rgba(0,0,0,.23);
+}
+.radio-mini-foliage i:nth-child(1){left:0;top:15%;transform:rotate(22deg)}
+.radio-mini-foliage i:nth-child(2){left:9%;top:-4%;transform:rotate(48deg) scale(.8)}
+.radio-mini-foliage i:nth-child(3){left:31%;top:-8%;transform:rotate(15deg) scale(.72);background:linear-gradient(145deg,#91a95d,#426c43)}
+.radio-mini-foliage i:nth-child(4){right:8%;top:-5%;transform:rotate(65deg) scale(.9)}
+.radio-mini-foliage i:nth-child(5){right:-1%;top:43%;transform:rotate(112deg)}
+.radio-mini-foliage i:nth-child(6){right:8%;bottom:-6%;transform:rotate(160deg) scale(.9)}
+.radio-mini-foliage i:nth-child(7){left:36%;bottom:-8%;transform:rotate(205deg) scale(.78)}
+.radio-mini-foliage i:nth-child(8){left:-2%;bottom:15%;transform:rotate(205deg)}
+.radio-mini-topline,.radio-mini-now,.radio-mini-shelf,.radio-player-error {position:relative;z-index:2}
+.radio-mini-volume {display:flex !important;align-items:center;gap:6px;flex:none;min-width:0;color:#e3c18d}
+.radio-mini-volume input {
+  display:block !important;visibility:visible !important;opacity:1 !important;
+  width:82px !important;min-width:54px;height:20px;flex:none;
+  accent-color:#e8c28a;cursor:pointer;touch-action:pan-x;
+}
+.radio-mini-shop-desktop .radio-mini-volume input{width:94px !important}
+.radio-mini-shop-desktop .radio-mini-now{gap:13px}
+.radio-mini-shop-desktop .radio-equalizer{flex:1;min-width:45px}
+.radio-shop-mobile .radio-mini-now{flex-wrap:nowrap;gap:8px}
+.radio-shop-mobile .radio-mini-volume{gap:3px}
+.radio-shop-mobile .radio-mini-volume input{width:55px !important;min-width:45px}
+.radio-shop-mobile .radio-mini-now>div:nth-child(2){flex:1 1 80px;min-width:0}
+@media(max-width:390px){
+ .radio-shop-mobile .radio-mini-cover{width:35px;height:35px}
+ .radio-shop-mobile .radio-mini-volume input{width:43px !important;min-width:40px}
+ .radio-shop-mobile .radio-mini-volume svg{width:11px}
+ .radio-shop-mobile .radio-mini-play{width:32px;height:32px}
+}
+
+/* Rebuild genre shelves as record-shop furniture with a focused center sleeve. */
+.radio-shop-genre-shelves{gap:30px}
+.radio-shop-genre-row{position:relative;padding:0 0 2px}
+.radio-shop-genre-heading{margin:0 4px 8px;padding:0 0 7px;border-bottom:1px solid rgba(226,190,135,.2)}
+.radio-shop-genre-heading h3{font-size:clamp(18px,2.2vw,24px);text-shadow:2px 2px #24170f}
+.radio-shop-wood-shelf{
+  padding:13px 0 24px;
+  background:
+   linear-gradient(180deg,rgba(18,20,15,.16),rgba(17,15,12,.32)),
+   repeating-linear-gradient(0deg,rgba(218,169,105,.045) 0 2px,transparent 2px 15px),
+   linear-gradient(180deg,#64432b 0%,#49301f 78%,#352319 100%);
+  box-shadow:inset 0 1px rgba(255,218,165,.16),inset 0 -7px 12px rgba(0,0,0,.25);
+}
+.radio-shop-carousel{
+  min-height:220px;align-items:center;gap:clamp(12px,2vw,24px);
+  padding:18px max(35px,calc(50% - 105px)) 26px;
+  scroll-snap-type:x mandatory;scroll-padding-inline:50%;
+  scrollbar-width:none;
+}
+.radio-shop-carousel::-webkit-scrollbar{display:none}
+.radio-shop-carousel .radio-shop-sleeve{
+  position:relative;flex:0 0 clamp(126px,15vw,166px);
+  padding:0;background:#211c17;border:5px solid #2b2119;
+  box-shadow:3px 5px 0 #17120e,6px 8px 0 rgba(0,0,0,.25);
+  transform:scale(.72) translateY(10px);opacity:.58;filter:saturate(.75);
+  scroll-snap-align:center;transform-origin:center center;
+}
+.radio-shop-carousel .radio-shop-sleeve[data-center="true"]{
+  z-index:4;transform:scale(1.13) translateY(-2px);opacity:1;
+  filter:saturate(1.08) brightness(1.08);
+  box-shadow:0 0 0 2px #d5ad76,4px 8px 0 #21170f,0 13px 25px rgba(0,0,0,.42);
+}
+.radio-shop-carousel .radio-shop-sleeve.is-current{outline:2px solid #f1d29a;outline-offset:5px}
+.radio-shop-carousel .radio-shop-sleeve-art{aspect-ratio:1;border:0}
+.radio-shop-carousel .radio-shop-sleeve-art img{display:block;width:100%;height:100%;object-fit:cover}
+.radio-shop-carousel .radio-shop-sleeve-title{
+  margin:0;padding:7px 6px 2px;background:#30251c;color:#f0d7b0;
+  font:600 11px Georgia,serif;text-align:center
+}
+.radio-shop-carousel .radio-shop-sleeve-genre{
+  margin:0;padding:0 5px 7px;background:#30251c;color:#bda07b;
+  font:8px ui-monospace,monospace;text-align:center
+}
+.radio-shop-carousel .radio-shop-playing-tag{
+  margin:0;padding:4px;background:#d7b17a;color:#302116;text-align:center;
+  font:8px ui-monospace,monospace;letter-spacing:.1em
+}
+.radio-shop-shelf-front{
+  bottom:5px;height:17px;
+  background:repeating-linear-gradient(90deg,transparent 0 75px,rgba(35,21,13,.12) 76px 78px),linear-gradient(180deg,#a8784c 0%,#805532 35%,#4a2d1b 100%);
+  box-shadow:0 5px 0 #21170f,0 9px 14px rgba(0,0,0,.4),inset 0 2px rgba(255,220,171,.35);
+}
+.radio-shop-shelf-front:before{
+ content:"";position:absolute;left:8px;right:8px;top:5px;height:2px;
+ background:rgba(38,23,14,.32);box-shadow:0 4px rgba(255,216,165,.08)
+}
+.radio-shop-hint{margin-top:8px;color:#c5a47a}
+@media(max-width:700px){
+ .radio-shop-carousel{min-height:188px;gap:9px;padding:16px max(28px,calc(50% - 85px)) 24px}
+ .radio-shop-carousel .radio-shop-sleeve{flex-basis:112px;transform:scale(.76) translateY(7px)}
+ .radio-shop-carousel .radio-shop-sleeve[data-center="true"]{transform:scale(1.08) translateY(-2px)}
+ .radio-shop-carousel .radio-shop-sleeve-title{font-size:10px;padding:6px 3px 2px}
+ .radio-shop-carousel .radio-shop-sleeve-genre{font-size:7px}
+}
