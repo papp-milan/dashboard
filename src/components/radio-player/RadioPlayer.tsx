@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Play, Pause, Volume2, VolumeX, ExternalLink, Maximize2, Minimize2, ChevronDown, Disc3, X } from "lucide-react"
+import { Play, Pause, Volume2, VolumeX, ExternalLink, Maximize2, Minimize2, ChevronDown, Disc3, X, Leaf, SkipBack, SkipForward } from "lucide-react"
 
 const CHANNELS_URL = "https://api.somafm.com/channels.json"
 const BAR_COUNT = 20
@@ -53,7 +53,7 @@ export function RadioPlayer() {
     const [isLoading, setIsLoading] = useState(false)
     const [isMobileOpen, setIsMobileOpen] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
-    const [isChannelMenuOpen, setIsChannelMenuOpen] = useState(false)
+    const [genreFilter, setGenreFilter] = useState("All")
     const [volume, setVolume] = useState(25)
     const [error, setError] = useState<string | null>(null)
 
@@ -112,7 +112,7 @@ export function RadioPlayer() {
         const onKey = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
                 setIsFullscreen(false)
-                setIsChannelMenuOpen(false)
+                setGenreFilter("All")
             }
         }
         window.addEventListener("keydown", onKey)
@@ -120,7 +120,6 @@ export function RadioPlayer() {
     }, [isFullscreen])
 
     const selectChannel = (next: Channel) => {
-        setIsChannelMenuOpen(false)
         if (next.id === channel.id) return
         const shouldResume = isPlaying
         const audio = audioRef.current
@@ -256,40 +255,31 @@ export function RadioPlayer() {
         </div>
     )
 
-    const renderChannelPicker = () => (
-        <div className="radio-channel-picker">
-            <button type="button" onClick={() => setIsChannelMenuOpen((open) => !open)} aria-expanded={isChannelMenuOpen}
-                className="radio-channel-trigger flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-left">
-                <img src={channel.image || channel.largeimage} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover" />
-                <span className="min-w-0 flex-1">
-                    <span className="block text-[9px] uppercase tracking-[0.2em] opacity-55">Station</span>
-                    <span className="block truncate text-sm font-medium">{channel.title}</span>
-                </span>
-                <ChevronDown className={"h-4 w-4 shrink-0 opacity-60 transition-transform " + (isChannelMenuOpen ? "rotate-180" : "")} />
-            </button>
-            {isChannelMenuOpen && (
-                <div className="radio-channel-menu" role="listbox" aria-label="SomaFM channels">
-                    <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-                        <span className="text-[10px] uppercase tracking-[0.2em] opacity-55">Choose a channel</span>
-                        <button type="button" onClick={() => setIsChannelMenuOpen(false)} aria-label="Close channel list" className="p-1 opacity-60"><X className="h-4 w-4" /></button>
-                    </div>
-                    <div className="max-h-[min(48vh,360px)] overflow-y-auto p-2">
-                        {channels.map((item) => (
-                            <button key={item.id} type="button" role="option" aria-selected={item.id === channel.id} onClick={() => selectChannel(item)}
-                                className={"flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left " + (item.id === channel.id ? "bg-white/10" : "hover:bg-white/[0.06]")}>
-                                <img src={item.image || item.largeimage} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" />
-                                <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-sm">{item.title}</span>
-                                    <span className="block truncate text-[10px] capitalize opacity-50">{item.genre?.replaceAll("|", " · ") || "SomaFM"}</span>
-                                </span>
-                                {item.id === channel.id && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
+
+    const genres = ["All", "Ambient", "Electronic", "Chill", "Indie", "Experimental"]
+    const visibleChannels = channels.filter((item) => {
+        if (genreFilter === "All") return true
+        const genre = (item.genre || "").toLowerCase()
+        return genre.includes(genreFilter.toLowerCase()) ||
+            (genreFilter === "Chill" && /lounge|downtempo|relax|sleep/.test(genre)) ||
+            (genreFilter === "Experimental" && /idm|noise|avant|experimental/.test(genre))
+    })
+    const openShop = () => { setIsFullscreen(true); setGenreFilter("All") }
+    const renderMiniShelf = () => (
+        <div className="radio-mini-shelf" aria-label="Browse SomaFM stations">
+            <div className="radio-mini-shelf-row">
+                {channels.slice(0, 5).map((item) => (
+                    <button key={item.id} type="button" onClick={() => selectChannel(item)}
+                        title={item.title} aria-label={"Play " + item.title}
+                        className={"radio-mini-record " + (item.id === channel.id ? "is-current" : "")}>
+                        <img src={item.image || item.largeimage} alt="" loading="lazy" />
+                    </button>
+                ))}
+                <button type="button" onClick={openShop} className="radio-mini-browse" aria-label="Browse all stations">＋</button>
+            </div>
         </div>
     )
+
 
     return (
         <>
@@ -306,125 +296,151 @@ export function RadioPlayer() {
                 }}
             />
 
+
             {!isFullscreen && (
                 <>
-                    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 sm:hidden">
-                        <div className={"pointer-events-auto relative mx-auto w-full max-w-[480px] transition-transform duration-500 " + (isMobileOpen ? "translate-y-0" : "translate-y-[calc(100%-30px)]")}>
-                            <div className="flex h-[30px] w-full justify-center">
-                                <button type="button" onClick={() => setIsMobileOpen((open) => !open)} aria-label="Radio-Player öffnen oder schließen" className="radio-player-grabber flex h-[30px] w-1/5 min-w-[64px] items-center justify-center rounded-t-2xl">
-                                    <span className="radio-player-grabber-line h-1.5 w-12 rounded-full" />
-                                </button>
-                            </div>
-                            <div className={"radio-player-shell rounded-t-3xl border-b" + (isChannelMenuOpen ? " radio-player-shell-menu-open" : "")}>
-                                <div className="radio-player-reflection" /><div className="radio-player-glow" />
-                                <div className="relative flex flex-col items-center gap-4 px-5 pb-5 pt-4">
-                                    <div className="flex w-full items-center gap-2">
-                                        {renderChannelPicker()}
-                                        <button type="button" onClick={() => setIsFullscreen(true)} aria-label="Turntable fullscreen" className="radio-player-control flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10"><Maximize2 className="h-4 w-4" /></button>
-                                    </div>
-                                    <div className="w-full text-center">
-                                        <h3 className="radio-player-title truncate font-serif text-lg font-medium">{track.title}</h3>
-                                        <p className="radio-player-artist mt-1 truncate text-xs">{track.artist}</p>
-                                    </div>
-                                    <div className="flex w-full items-center gap-4">{renderEqualizer(true)}{renderPlayButton(true)}</div>
-                                    {error && <div className="radio-player-error w-full border-t px-2 py-2 text-center text-xs">{error}</div>}
-                                    <div className="radio-player-footer flex w-full items-center justify-center border-t pt-3">
-                                        <a href={"https://somafm.com/" + channel.id + "/"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[10px] tracking-[0.18em]">POWERED BY <span className="radio-player-footer-brand">SOMAFM</span><ExternalLink className="h-2.5 w-2.5" /></a>
-                                    </div>
+                    <div className="radio-shop-mobile fixed inset-x-0 bottom-0 z-50 sm:hidden">
+                        <div className={"radio-shop-mobile-inner " + (isMobileOpen ? "is-open" : "")}>
+                            <button type="button" onClick={() => setIsMobileOpen((open) => !open)} className="radio-shop-grabber" aria-label="Toggle radio shop">
+                                <span />
+                            </button>
+                            <div className="radio-mini-shop">
+                                <div className="radio-shop-vines radio-shop-vines-left" />
+                                <div className="radio-shop-vines radio-shop-vines-right" />
+                                <div className="radio-mini-topline">
+                                    <span><Leaf size={11}/> SOMAFM LISTENING CORNER</span>
+                                    <button type="button" onClick={openShop} aria-label="Open record shop"><Maximize2 size={15}/></button>
                                 </div>
+                                <div className="radio-mini-now">
+                                    <div className="radio-mini-cover"><img src={channel.largeimage || channel.image} alt={channel.title}/></div>
+                                    <div className="min-w-0 flex-1">
+                                        <span className="radio-mini-eyebrow">NOW PLAYING</span>
+                                        <strong>{channel.title}</strong>
+                                        <small>{track.title}</small>
+                                    </div>
+                                    <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
+                                        {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
+                                    </button>
+                                </div>
+                                {renderMiniShelf()}
+                                {error && <p className="radio-player-error mt-2 text-center text-xs">{error}</p>}
                             </div>
                         </div>
                     </div>
 
-                    <div className="fixed bottom-5 left-1/2 z-50 hidden w-[min(96vw,860px)] -translate-x-1/2 sm:block">
-                        <div className={"radio-player-shell rounded-2xl" + (isChannelMenuOpen ? " radio-player-shell-menu-open" : "")}>
-                            <div className="radio-player-reflection" /><div className="radio-player-glow" />
-                            <div className="relative flex items-center gap-4 px-5 py-3">
-                                {renderChannelPicker()}
+                    <div className="radio-mini-shop-desktop fixed bottom-5 left-1/2 z-50 hidden w-[min(94vw,720px)] -translate-x-1/2 sm:block">
+                        <div className="radio-mini-shop">
+                            <div className="radio-shop-vines radio-shop-vines-left" />
+                            <div className="radio-shop-vines radio-shop-vines-right" />
+                            <div className="radio-mini-topline">
+                                <span><Leaf size={11}/> SOMAFM LISTENING CORNER</span>
+                                <button type="button" onClick={openShop} aria-label="Open record shop"><Maximize2 size={15}/></button>
+                            </div>
+                            <div className="radio-mini-now">
+                                <div className="radio-mini-cover"><img src={channel.largeimage || channel.image} alt={channel.title}/></div>
                                 <div className="min-w-0 flex-1">
-                                    <h3 className="radio-player-title truncate font-serif text-base font-medium">{track.title}</h3>
-                                    <p className="radio-player-artist mt-1 truncate text-xs">{track.artist}</p>
+                                    <span className="radio-mini-eyebrow">NOW PLAYING</span>
+                                    <strong>{channel.title}</strong>
+                                    <small>{track.title} · {track.artist}</small>
                                 </div>
-                                {renderEqualizer()}{renderPlayButton()}
-                                <div className="radio-player-divider flex shrink-0 items-center gap-2 border-l pl-3">
-                                    <button type="button" onClick={() => handleVolumeChange(volume === 0 ? 65 : 0)} aria-label={volume === 0 ? "Unmute" : "Mute"} className="radio-player-control"><Volume2 className="h-4 w-4" /></button>
-                                    <input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume" className="radio-volume-slider w-16" />
-                                </div>
-                                <button type="button" onClick={() => setIsFullscreen(true)} aria-label="Open turntable" className="radio-player-divider radio-player-control border-l pl-4"><Maximize2 className="h-4 w-4" /></button>
+                                {renderEqualizer()}
+                                <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
+                                    {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
+                                </button>
                             </div>
-                            {error && <div className="radio-player-error border-t px-4 py-2 text-center text-xs">{error}</div>}
-                            <div className="radio-player-footer flex items-center justify-center border-t bg-black/[0.08] px-4 py-2">
-                                <a href={"https://somafm.com/" + channel.id + "/"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[10px] tracking-[0.18em]">Powered by <span className="radio-player-footer-brand">SomaFM</span><ExternalLink className="h-2.5 w-2.5" /></a>
-                            </div>
+                            {renderMiniShelf()}
+                            {error && <p className="radio-player-error mt-2 text-center text-xs">{error}</p>}
                         </div>
                     </div>
                 </>
             )}
 
+
             {isFullscreen && (
-                <div className="radio-turntable-overlay fixed inset-0 z-[200] flex min-h-svh flex-col overflow-y-auto">
-                    <header className="relative z-20 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-6">
-                        <div className="flex items-center gap-3"><Disc3 className="h-5 w-5 opacity-70" /><span className="text-xs uppercase tracking-[0.24em]">SomaFM / Turntable</span></div>
-                        <button type="button" onClick={() => { setIsFullscreen(false); setIsChannelMenuOpen(false) }} aria-label="Exit fullscreen" className="radio-turntable-icon-button flex h-10 w-10 items-center justify-center rounded-full"><Minimize2 className="h-4 w-4" /></button>
+                <div className="radio-record-shop fixed inset-0 z-[200] flex min-h-svh flex-col overflow-y-auto">
+                    <div className="radio-shop-canopy" />
+                    <header className="radio-shop-header relative z-20 flex items-center justify-between px-5 py-4 sm:px-9 sm:py-6">
+                        <div className="radio-shop-sign">
+                            <span className="radio-shop-sign-small">SomaFM</span>
+                            <strong>MUSIC CORNER</strong>
+                            <span className="radio-shop-sign-bottom">VINYL · SOUND · GOOD VIBES</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <span className="radio-shop-open-sign">OPEN 24/7</span>
+                            <button type="button" onClick={() => setIsFullscreen(false)} aria-label="Close record shop" className="radio-shop-close"><X size={19}/></button>
+                        </div>
                     </header>
-                    <main className="relative flex flex-1 flex-col items-center justify-center px-5 pb-8 pt-2">
-                        <div className="mb-5 w-full max-w-md text-center sm:mb-7">
-                            <p className="mb-2 text-[9px] uppercase tracking-[0.3em] opacity-45">Now broadcasting</p>
-                            <h1 className="radio-turntable-title truncate font-serif text-2xl font-medium sm:text-3xl">{channel.title}</h1>
-                            <p className="mt-2 truncate text-xs opacity-55">{track.title} — {track.artist}</p>
-                        </div>
-                        <div className="radio-turntable-deck relative flex w-full items-center justify-center">
-                            <div className="radio-turntable-vinyl" data-playing={isPlaying}>
-                                <div className="radio-vinyl-grooves" />
-                                <div className="radio-vinyl-label"><img src={channel.xlimage || channel.largeimage || channel.image} alt={channel.title + " channel artwork"} /></div>
-                                <div className="radio-vinyl-spindle" />
-                            </div>
-                            <div className="radio-turntable-tonearm" data-playing={isPlaying}>
-                                <div className="radio-tonearm-base" /><div className="radio-tonearm-stick" /><div className="radio-tonearm-head" />
-                            </div>
-                        </div>
-                        <div className="mt-6 flex w-full max-w-md flex-col items-center gap-5 sm:mt-8">
-                            <div className="flex w-full items-center justify-center gap-5">
-                                <button type="button" onClick={() => setIsChannelMenuOpen((open) => !open)} className="radio-turntable-secondary flex min-w-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs">
-                                    <span className="max-w-[42vw] truncate">{channel.title}</span><ChevronDown className={"h-3.5 w-3.5 transition-transform " + (isChannelMenuOpen ? "rotate-180" : "")} />
-                                </button>
-                                <button type="button" onClick={togglePlayback} disabled={isLoading} aria-label={isPlaying ? "Pause" : "Play"} className="radio-turntable-play flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
-                                    {isLoading ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
-                                </button>
-                                <button type="button" onClick={() => handleVolumeChange(volume === 0 ? 65 : 0)} aria-label={volume === 0 ? "Unmute" : "Mute"} className="radio-turntable-secondary flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
-                                    {volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                                </button>
-                            </div>
-                            <div className="flex w-full items-center gap-3">
-                                <span className="text-[9px] uppercase tracking-[0.2em] opacity-45">Volume</span>
-                                <input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume" className="radio-volume-slider flex-1" />
-                                <span className="w-8 text-right text-[10px] tabular-nums opacity-50">{volume}%</span>
-                            </div>
-                            {error && <p className="radio-player-error w-full rounded-lg px-3 py-2 text-center text-xs">{error}</p>}
-                        </div>
-                        {isChannelMenuOpen && (
-                            <div className="radio-turntable-station-panel absolute bottom-4 left-4 right-4 z-30 mx-auto max-w-lg overflow-hidden rounded-2xl sm:bottom-8">
-                                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-                                    <span className="text-[10px] uppercase tracking-[0.2em] opacity-55">Select station</span>
-                                    <button type="button" onClick={() => setIsChannelMenuOpen(false)} aria-label="Close station list" className="p-1 opacity-60"><X className="h-4 w-4" /></button>
+
+                    <main className="radio-shop-content relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 pb-8 sm:px-8">
+                        <section className="radio-shop-counter">
+                            <div className="radio-shop-turntable-area">
+                                <div className="radio-shop-turntable">
+                                    <div className="radio-shop-platter">
+                                        <div className="radio-shop-record" data-playing={isPlaying}>
+                                            <div className="radio-shop-record-grooves"/>
+                                            <img src={channel.xlimage || channel.largeimage || channel.image} alt={channel.title + " artwork"}/>
+                                            <span/>
+                                        </div>
+                                    </div>
+                                    <div className="radio-shop-tonearm" data-playing={isPlaying}><i/><b/><em/></div>
                                 </div>
-                                <div className="grid max-h-[34svh] grid-cols-1 gap-1 overflow-y-auto p-2 sm:grid-cols-2">
-                                    {channels.map((item) => (
-                                        <button key={item.id} type="button" onClick={() => selectChannel(item)} className={"flex min-w-0 items-center gap-3 rounded-xl p-2 text-left " + (item.id === channel.id ? "bg-white/10" : "hover:bg-white/[0.06]")}>
-                                            <img src={item.image || item.largeimage} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
-                                            <span className="min-w-0 flex-1"><span className="block truncate text-xs">{item.title}</span><span className="mt-1 block truncate text-[9px] capitalize opacity-45">{item.genre?.replaceAll("|", " · ") || "SomaFM"}</span></span>
-                                            {item.id === channel.id && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                                <div className="radio-shop-turntable-caption">NOW SPINNING · {channel.title}</div>
+                            </div>
+                            <div className="radio-shop-now-playing">
+                                <span className="radio-shop-section-label">NOW PLAYING</span>
+                                <div className="radio-shop-track">
+                                    <img src={channel.largeimage || channel.image} alt={channel.title}/>
+                                    <div className="min-w-0">
+                                        <h1>{channel.title}</h1>
+                                        <p>{track.title}</p>
+                                        <small>{track.artist} · SomaFM live stream</small>
+                                    </div>
+                                </div>
+                                <div className="radio-shop-controls">
+                                    <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-shop-main-play" aria-label={isPlaying ? "Pause" : "Play"}>
+                                        {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={20}/> : <Play size={20}/>}
+                                    </button>
+                                    <div className="radio-shop-eq">{renderEqualizer()}</div>
+                                    <div className="radio-shop-volume">
+                                        <Volume2 size={14}/>
+                                        <input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/>
+                                    </div>
+                                </div>
+                                {error && <p className="radio-player-error mt-3 rounded px-2 py-1 text-xs">{error}</p>}
+                            </div>
+                        </section>
+
+                        <section className="radio-shop-browse">
+                            <div className="radio-shop-shelf-heading">
+                                <div><span className="radio-shop-section-label">THE COLLECTION</span><h2>Browse the records</h2></div>
+                                <span className="radio-shop-count">{channels.length} STATIONS</span>
+                            </div>
+                            <div className="radio-shop-genres" role="group" aria-label="Filter stations by genre">
+                                {genres.map((genre) => <button key={genre} type="button" onClick={() => setGenreFilter(genre)} className={genreFilter === genre ? "active" : ""}>{genre}</button>)}
+                            </div>
+                            <div className="radio-shop-shelf">
+                                <div className="radio-shop-record-grid">
+                                    {visibleChannels.map((item) => (
+                                        <button key={item.id} type="button" onClick={() => selectChannel(item)} className={"radio-shop-sleeve " + (item.id === channel.id ? "is-current" : "")} aria-pressed={item.id === channel.id}>
+                                            <span className="radio-shop-sleeve-art"><img src={item.xlimage || item.largeimage || item.image} alt="" loading="lazy"/><i/></span>
+                                            <span className="radio-shop-sleeve-title">{item.title}</span>
+                                            <span className="radio-shop-sleeve-genre">{item.genre?.split("|")[0] || "SomaFM"}</span>
+                                            {item.id === channel.id && <span className="radio-shop-playing-tag">NOW PLAYING</span>}
                                         </button>
                                     ))}
                                 </div>
+                                {visibleChannels.length === 0 && <p className="radio-shop-empty">No records in this section yet.</p>}
                             </div>
-                        )}
+                            <p className="radio-shop-hint">PICK A RECORD TO TUNE IN · ALL CHANNELS STREAM DIRECTLY FROM SOMAFM</p>
+                        </section>
                     </main>
-                    <footer className="relative z-10 flex items-center justify-between px-5 py-4 text-[9px] uppercase tracking-[0.2em] opacity-45 sm:px-8">
-                        <span>Direct stream · SomaFM</span><a href={"https://somafm.com/" + channel.id + "/"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">Channel info <ExternalLink className="h-3 w-3" /></a>
+                    <footer className="radio-shop-footer relative z-10 flex items-center justify-between px-5 py-4 sm:px-9">
+                        <span>GOOD MUSIC, SLOW DAYS.</span>
+                        <a href={"https://somafm.com/" + channel.id + "/"} target="_blank" rel="noopener noreferrer">CHANNEL INFO ↗</a>
                     </footer>
                 </div>
             )}
+
         </>
     )
 }
