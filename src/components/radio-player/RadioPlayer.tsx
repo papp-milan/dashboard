@@ -315,7 +315,7 @@ export function RadioPlayer() {
                                     <span className="radio-player-grabber-line h-1.5 w-12 rounded-full" />
                                 </button>
                             </div>
-                            <div className="radio-player-shell rounded-t-3xl border-b">
+                            <div className={"radio-player-shell rounded-t-3xl border-b" + (isChannelMenuOpen ? " radio-player-shell-menu-open" : "")}>
                                 <div className="radio-player-reflection" /><div className="radio-player-glow" />
                                 <div className="relative flex flex-col items-center gap-4 px-5 pb-5 pt-4">
                                     <div className="flex w-full items-center gap-2">
@@ -337,7 +337,7 @@ export function RadioPlayer() {
                     </div>
 
                     <div className="fixed bottom-5 left-1/2 z-50 hidden w-[min(96vw,860px)] -translate-x-1/2 sm:block">
-                        <div className="radio-player-shell rounded-2xl">
+                        <div className={"radio-player-shell rounded-2xl" + (isChannelMenuOpen ? " radio-player-shell-menu-open" : "")}>
                             <div className="radio-player-reflection" /><div className="radio-player-glow" />
                             <div className="relative flex items-center gap-4 px-5 py-3">
                                 {renderChannelPicker()}
