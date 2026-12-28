@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type UIEvent } from "react"
-import { Play, Pause, Volume2, Maximize2, X, Leaf } from "lucide-react"
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
+import { Play, Pause, SkipBack, SkipForward, Volume2, Maximize2, ChevronDown, X } from "lucide-react"
+import "@fontsource/jersey-10/400.css"
+import { cn } from "@/lib/utils"
+import { StationCover } from "./StationCover"
+import { StationMenu } from "./StationMenu"
+import { useDragScroll } from "./useDragScroll"
+import "./radio-player.css"
 
 const CHANNELS_URL = "https://api.somafm.com/channels.json"
 const BAR_COUNT = 20
@@ -15,6 +21,50 @@ type Channel = {
 }
 
 type Track = { title: string; artist: string }
+
+const GENRE_TABS: Record<string, string[]> = {
+    Ambient: ["ambient"],
+    Electronic: ["electronic"],
+    Chill: ["chill", "lounge", "bossanova"],
+    Indie: ["alternative", "indie", "rock", "folk", "americana"],
+    Experimental: ["eclectic", "industrial"],
+}
+const TABS = ["All", ...Object.keys(GENRE_TABS), "More"]
+
+const MINI_FOLIAGE = [
+    ["crown", "leaf-l1"], ["bush", "leaf-l2"], ["sprig", "leaf-l3"], ["sprig", "leaf-l4"], ["sprig", "leaf-l5"], ["sprig", "leaf-l6"],
+    ["crown", "leaf-r1"], ["bush", "leaf-r2"], ["sprig", "leaf-r3"], ["sprig", "leaf-r4"], ["sprig", "leaf-r5"], ["sprig", "leaf-r6"],
+]
+
+const SHOP_FOLIAGE = [
+    ["canopy", "is-canopy-l"], ["canopy", "is-canopy-r"], ["canopy", "is-canopy-cl"], ["canopy", "is-canopy-cr"],
+    ["crown", "is-crown-l"], ["crown", "is-crown-c"], ["crown", "is-crown-r"],
+    ["crown", "is-side-l"], ["crown", "is-side-r"], ["sprig", "is-post-l"], ["sprig", "is-post-r"],
+    ["bush", "is-bush-l"], ["bush", "is-bush-r"], ["crown", "is-bush-l2"], ["crown", "is-bush-r2"],
+]
+
+function getGenres(channel: Channel) {
+    return (channel.genre || "other").split("|").map((genre) => genre.trim().toLowerCase()).filter(Boolean)
+}
+
+function matchesTab(channel: Channel, tab: string) {
+    if (tab === "All") return true
+    const genres = getGenres(channel)
+    if (tab === "More") return !Object.values(GENRE_TABS).flat().some((genre) => genres.includes(genre))
+    return GENRE_TABS[tab].some((genre) => genres.includes(genre))
+}
+
+function getCover(channel: Channel) {
+    return channel.xlimage || channel.largeimage || channel.image
+}
+
+function getThumbnail(channel: Channel) {
+    return channel.largeimage || channel.image
+}
+
+function isAbortError(err: unknown) {
+    return err instanceof DOMException && err.name === "AbortError"
+}
 
 const FALLBACK_CHANNELS: Channel[] = [
     { id: "groovesalad", title: "Groove Salad", genre: "ambient", image: "https://api.somafm.com/logos/120/groovesalad120.png", largeimage: "https://api.somafm.com/logos/256/groovesalad256.png", xlimage: "https://api.somafm.com/logos/512/groovesalad512.png" },
@@ -45,6 +95,8 @@ export function RadioPlayer() {
     const mobileBars = useRef<(HTMLDivElement | null)[]>([])
     const desktopBars = useRef<(HTMLDivElement | null)[]>([])
     const frameRef = useRef(0)
+    const shelfRef = useRef<HTMLDivElement>(null)
+    const shelfDrag = useDragScroll<HTMLDivElement>()
 
     const [channels, setChannels] = useState<Channel[]>(FALLBACK_CHANNELS)
     const [channel, setChannel] = useState<Channel>(FALLBACK_CHANNELS[0])
@@ -53,18 +105,19 @@ export function RadioPlayer() {
     const [isLoading, setIsLoading] = useState(false)
     const [isMobileOpen, setIsMobileOpen] = useState(false)
     const [isFullscreen, setIsFullscreen] = useState(false)
+    const [activeTab, setActiveTab] = useState("All")
     const [volume, setVolume] = useState(25)
     const [error, setError] = useState<string | null>(null)
 
     const streamUrl = "https://ice1.somafm.com/" + channel.id + "-128-mp3"
     const metadataUrl = "https://somafm.com/songs/" + channel.id + ".json"
 
-    const fetchMetadata = useCallback(async () => {
+    const fetchMetadata = useCallback(async (signal: AbortSignal) => {
         try {
-            const response = await fetch(metadataUrl, { cache: "no-store" })
+            const response = await fetch(metadataUrl, { cache: "no-store", signal })
             if (!response.ok) return
             const current = getTrack(await response.json())
-            if (current) setTrack(current)
+            if (current && !signal.aborted) setTrack(current)
         } catch { /* Metadata is optional. */ }
     }, [metadataUrl])
 
@@ -88,9 +141,13 @@ export function RadioPlayer() {
     }, [])
 
     useEffect(() => {
-        void fetchMetadata()
-        const interval = window.setInterval(fetchMetadata, 30000)
-        return () => window.clearInterval(interval)
+        const controller = new AbortController()
+        void fetchMetadata(controller.signal)
+        const interval = window.setInterval(() => fetchMetadata(controller.signal), 30000)
+        return () => {
+            controller.abort()
+            window.clearInterval(interval)
+        }
     }, [fetchMetadata])
 
     useEffect(() => {
@@ -119,8 +176,8 @@ export function RadioPlayer() {
 
     const selectChannel = (next: Channel) => {
         if (next.id === channel.id) return
-        const shouldResume = isPlaying
         const audio = audioRef.current
+        const shouldResume = audio ? !audio.paused : false
         setError(null)
         setTrack({ title: next.title, artist: "SomaFM" })
         setChannel(next)
@@ -133,6 +190,7 @@ export function RadioPlayer() {
             if (shouldResume) {
                 setIsLoading(true)
                 void audio.play().catch((err: unknown) => {
+                    if (isAbortError(err)) return
                     setIsLoading(false)
                     setError(err instanceof Error ? err.message : "Wiedergabe fehlgeschlagen")
                 })
@@ -226,6 +284,7 @@ export function RadioPlayer() {
             await initializeAnalyser()
             await audio.play()
         } catch (err) {
+            if (isAbortError(err)) return
             setError(err instanceof Error ? err.message : "Wiedergabe fehlgeschlagen")
             setIsPlaying(false)
             setIsLoading(false)
@@ -246,55 +305,67 @@ export function RadioPlayer() {
         </div>
     )
 
+    const visibleChannels = channels.filter((item) => matchesTab(item, activeTab))
+    const tabs = TABS.filter((tab) => channels.some((item) => matchesTab(item, tab)))
 
-    const genreGroups = Array.from(new Set(channels.map((item) => {
-        const raw = (item.genre || "Other").split("|")[0].trim()
-        return raw ? raw.replace(/\b\w/g, (letter) => letter.toUpperCase()) : "Other"
-    }))).sort((a, b) => a.localeCompare(b))
-    const groupedChannels = genreGroups.map((genre) => ({
-        genre,
-        items: channels.filter((item) => {
-            const itemGenre = (item.genre || "Other").split("|")[0].trim().toLowerCase()
-            return itemGenre === genre.toLowerCase()
-        }),
-    })).filter((group) => group.items.length > 0)
-    useEffect(() => {
-        if (!isFullscreen) return
-        const frame = window.requestAnimationFrame(() => {
-            document.querySelectorAll<HTMLDivElement>(".radio-shop-carousel").forEach((rail) => {
-                const active = rail.querySelector<HTMLElement>(".radio-shop-sleeve.is-current")
-                if (active) rail.scrollLeft = active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2
-                updateCarouselFocus({ currentTarget: rail } as UIEvent<HTMLDivElement>)
-            })
-        })
-        return () => window.cancelAnimationFrame(frame)
-    }, [isFullscreen, channel.id, channels])
-
-    const updateCarouselFocus = (event: UIEvent<HTMLDivElement>) => {
-        const track = event.currentTarget
-        const center = track.scrollLeft + track.clientWidth / 2
-        Array.from(track.children).forEach((child) => {
-            const card = child as HTMLElement
-            const cardCenter = card.offsetLeft + card.offsetWidth / 2
-            card.dataset.center = String(Math.abs(center - cardCenter) < card.offsetWidth * 0.52)
-        })
+    const stepChannel = (step: 1 | -1) => {
+        if (!visibleChannels.length) return
+        const index = visibleChannels.findIndex((item) => item.id === channel.id)
+        const next = index < 0 ? 0 : (index + step + visibleChannels.length) % visibleChannels.length
+        selectChannel(visibleChannels[next])
     }
+
+    useEffect(() => {
+        const shelf = shelfRef.current
+        if (!isFullscreen || !shelf) return
+        const active = shelf.querySelector<HTMLElement>(".radio-sleeve.is-current")
+        shelf.scrollLeft = active ? active.offsetLeft - (shelf.clientWidth - active.offsetWidth) / 2 : 0
+    }, [isFullscreen, channel.id, channels, activeTab])
+
     const openShop = () => { setIsFullscreen(true) }
-    const renderMiniShelf = () => (
-        <div className="radio-mini-shelf" aria-label="Browse SomaFM stations">
-            <div className="radio-mini-shelf-row">
-                {channels.slice(0, 5).map((item) => (
-                    <button key={item.id} type="button" onClick={() => selectChannel(item)}
-                        title={item.title} aria-label={"Play " + item.title}
-                        className={"radio-mini-record " + (item.id === channel.id ? "is-current" : "")}>
-                        <img src={item.image || item.largeimage} alt="" loading="lazy" />
-                    </button>
-                ))}
-                <button type="button" onClick={openShop} className="radio-mini-browse" aria-label="Browse all stations">＋</button>
-            </div>
-        </div>
+
+    const renderPlayButton = (className: string, size: number) => (
+        <button type="button" onClick={togglePlayback} disabled={isLoading} className={className} aria-label={isPlaying ? "Pause" : "Play"}>
+            {isLoading ? <span className="radio-spinner" /> : isPlaying ? <Pause size={size} fill="currentColor" /> : <Play size={size} fill="currentColor" />}
+        </button>
     )
 
+    const renderVolume = () => (
+        <label className="radio-volume">
+            <Volume2 size={18} aria-hidden="true" />
+            <input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))}
+                style={{ "--level": volume + "%" } as CSSProperties} aria-label="Volume" />
+        </label>
+    )
+
+    const renderError = () => error && <p className="radio-error" role="alert">{error}</p>
+
+    const renderNow = () => (
+        <>
+            <div className="radio-mini-cover" data-playing={isPlaying}>
+                <StationCover src={getCover(channel)} title={channel.title} />
+            </div>
+            <StationMenu stations={channels} currentId={channel.id} onSelect={(id) => {
+                const next = channels.find((item) => item.id === id)
+                if (next) selectChannel(next)
+            }}>
+                <span className="radio-mini-text">
+                    <small>SomaFM</small>
+                    <strong>{channel.title}</strong>
+                    <span>{track.title}</span>
+                </span>
+                <ChevronDown size={18} aria-hidden="true" />
+            </StationMenu>
+        </>
+    )
+
+    const renderMiniFoliage = () => (
+        <div className="radio-mini-foliage" aria-hidden="true">
+            {MINI_FOLIAGE.map(([name, className], index) => (
+                <img key={index} className={className} src={"/radio/" + name + ".png"} alt="" />
+            ))}
+        </div>
+    )
 
     return (
         <>
@@ -311,162 +382,139 @@ export function RadioPlayer() {
                 }}
             />
 
-
             {!isFullscreen && (
                 <>
-                    <div className="radio-shop-mobile fixed inset-x-0 bottom-0 z-50 sm:hidden">
-                        <div className={"radio-shop-mobile-inner " + (isMobileOpen ? "is-open" : "")}>
-                            <button type="button" onClick={() => setIsMobileOpen((open) => !open)} className="radio-shop-grabber" aria-label="Toggle radio shop">
-                                <span />
-                            </button>
-                            <div className="radio-mini-shop">
-                                <div className="radio-shop-vines radio-shop-vines-left" />
-                                <div className="radio-shop-vines radio-shop-vines-right" />
-                            <div className="radio-mini-foliage" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                                <div className="radio-mini-foliage" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
-                                <div className="radio-mini-topline">
-                                    <span><Leaf size={11}/> SOMAFM LISTENING CORNER</span>
-                                    <button type="button" onClick={openShop} aria-label="Open record shop"><Maximize2 size={15}/></button>
-                                </div>
-                                <div className="radio-mini-now">
-                                    <div className="radio-mini-cover"><img src={channel.largeimage || channel.image} alt={channel.title}/></div>
-                                    <div className="min-w-0 flex-1">
-                                        <span className="radio-mini-eyebrow">NOW PLAYING</span>
-                                        <strong>{channel.title}</strong>
-                                        <small>{track.title}</small>
-                                    </div>
-                                    <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
-                                <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
-                                        {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
-                                    </button>
-                                </div>
-                                {renderMiniShelf()}
-                                {error && <p className="radio-player-error mt-2 text-center text-xs">{error}</p>}
+                    <div className={cn("radio-drawer sm:hidden", isMobileOpen && "is-open")}>
+                        <button type="button" onClick={() => setIsMobileOpen((open) => !open)} className="radio-drawer-grabber"
+                            aria-label="Toggle radio player" aria-expanded={isMobileOpen}>
+                            <span />
+                        </button>
+                        <div className="radio-mini" inert={!isMobileOpen}>
+                            {renderMiniFoliage()}
+                            <div className="radio-mini-row">
+                                {renderNow()}
+                                {renderPlayButton("radio-mini-play", 18)}
+                                <button type="button" onClick={openShop} className="radio-icon-button" aria-label="Open record shop"><Maximize2 size={18} /></button>
                             </div>
+                            <div className="radio-mini-row radio-mini-shelf" aria-label="Browse SomaFM stations">
+                                {channels.slice(0, 5).map((item) => (
+                                    <button key={item.id} type="button" onClick={() => selectChannel(item)} aria-label={"Play " + item.title}
+                                        className={cn("radio-mini-record", item.id === channel.id && "is-current")}>
+                                        <StationCover src={getThumbnail(item)} title={item.title} />
+                                    </button>
+                                ))}
+                                {renderVolume()}
+                            </div>
+                            {renderError()}
                         </div>
                     </div>
 
-                    <div className="radio-mini-shop-desktop fixed bottom-5 left-1/2 z-50 hidden w-[min(94vw,720px)] -translate-x-1/2 sm:block">
-                        <div className="radio-mini-shop">
-                            <div className="radio-shop-vines radio-shop-vines-left" />
-                            <div className="radio-shop-vines radio-shop-vines-right" />
-                            <div className="radio-mini-topline">
-                                <span><Leaf size={11}/> SOMAFM LISTENING CORNER</span>
-                                <button type="button" onClick={openShop} aria-label="Open record shop"><Maximize2 size={15}/></button>
-                            </div>
-                            <div className="radio-mini-now">
-                                <div className="radio-mini-cover"><img src={channel.largeimage || channel.image} alt={channel.title}/></div>
-                                <div className="min-w-0 flex-1">
-                                    <span className="radio-mini-eyebrow">NOW PLAYING</span>
-                                    <strong>{channel.title}</strong>
-                                    <small>{track.title} · {track.artist}</small>
-                                </div>
-                                {renderEqualizer()}
-                                    <div className="radio-mini-volume"><Volume2 size={13}/><input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/></div>
-                                <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-mini-play" aria-label={isPlaying ? "Pause" : "Play"}>
-                                    {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={17}/> : <Play size={17}/>}
-                                </button>
-                            </div>
-                            {renderMiniShelf()}
-                            {error && <p className="radio-player-error mt-2 text-center text-xs">{error}</p>}
+                    <div className="radio-mini radio-mini-desktop hidden sm:block">
+                        {renderMiniFoliage()}
+                        <div className="radio-mini-row">
+                            {renderNow()}
+                            {renderEqualizer()}
+                            {renderPlayButton("radio-mini-play", 20)}
+                            {renderVolume()}
+                            <button type="button" onClick={openShop} className="radio-icon-button" aria-label="Open record shop"><Maximize2 size={20} /></button>
                         </div>
+                        {renderError()}
                     </div>
                 </>
             )}
 
-
             {isFullscreen && (
-                <div className="radio-record-shop fixed inset-0 z-[200] flex min-h-svh flex-col overflow-y-auto">
-                    <div className="radio-shop-canopy" />
-                    <header className="radio-shop-header relative z-20 flex items-center justify-between px-5 py-4 sm:px-9 sm:py-6">
-                        <div className="radio-shop-sign">
-                            <span className="radio-shop-sign-small">SomaFM</span>
-                            <strong>MUSIC CORNER</strong>
-                            <span className="radio-shop-sign-bottom">VINYL · SOUND · GOOD VIBES</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <span className="radio-shop-open-sign">OPEN 24/7</span>
-                            <button type="button" onClick={() => setIsFullscreen(false)} aria-label="Close record shop" className="radio-shop-close"><X size={19}/></button>
-                        </div>
-                    </header>
+                <div className="radio-shop" role="dialog" aria-modal="true" aria-label="SomaFM Music Corner">
+                    <div className="radio-shop-scene">
+                        <div className="radio-shop-posts" aria-hidden="true" />
+                        <div className="radio-shop-lights" aria-hidden="true" />
 
-                    <main className="radio-shop-content relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 pb-8 sm:px-8">
-                        <section className="radio-shop-counter">
-                            <div className="radio-shop-turntable-area">
-                                <div className="radio-shop-turntable">
-                                    <div className="radio-shop-platter">
-                                        <div className="radio-shop-record" data-playing={isPlaying}>
-                                            <div className="radio-shop-record-grooves"/>
-                                            <img src={channel.xlimage || channel.largeimage || channel.image} alt={channel.title + " artwork"}/>
-                                            <span/>
-                                        </div>
-                                    </div>
-                                    <div className="radio-shop-tonearm" data-playing={isPlaying}><i/><b/><em/></div>
-                                </div>
-                                <div className="radio-shop-turntable-caption">NOW SPINNING · {channel.title}</div>
+                        <header className="radio-shop-header">
+                            <div className="radio-sign">
+                                <strong>SOMAFM</strong>
+                                <span>– MUSIC CORNER –</span>
                             </div>
-                            <div className="radio-shop-now-playing">
-                                <span className="radio-shop-section-label">NOW PLAYING</span>
-                                <div className="radio-shop-track">
-                                    <img src={channel.largeimage || channel.image} alt={channel.title}/>
-                                    <div className="min-w-0">
+                            <span className="radio-sign radio-sign-open">OPEN 24/7</span>
+                            <button type="button" autoFocus onClick={() => setIsFullscreen(false)} aria-label="Close record shop" className="radio-shop-close"><X size={28} /></button>
+                        </header>
+
+                        <main className="radio-shop-stage">
+                            <div className="radio-shop-corner" aria-hidden="true">
+                                <img className="radio-lantern" src="/radio/lantern.png" alt="" />
+                                <div className="radio-plant"><img src="/radio/crown.png" alt="" /><img src="/radio/pot.png" alt="" /></div>
+                                <div className="radio-plant"><img src="/radio/sprig.png" alt="" /><img src="/radio/pot.png" alt="" /></div>
+                            </div>
+
+                            <div className="radio-deck" data-playing={isPlaying} aria-hidden="true">
+                                <img className="radio-wallshelf" src="/radio/wallshelf.png" alt="" />
+                                <div className="radio-deck-platter">
+                                    <div className="radio-deck-record"><StationCover src={getCover(channel)} title="" /></div>
+                                </div>
+                                <img className="radio-deck-arm" src="/radio/arm.png" alt="" />
+                            </div>
+
+                            <section className="radio-board" aria-label="Now playing">
+                                <div className="radio-board-top" aria-hidden="true">
+                                    <img src="/radio/goldrecord.png" alt="" />
+                                    <img src="/radio/poster.png" alt="" />
+                                    <img src="/radio/cat.png" alt="" />
+                                </div>
+                                <img className="radio-board-leaf" src="/radio/sprig.png" alt="" />
+                                <h2>NOW PLAYING</h2>
+                                <div className="radio-board-body">
+                                    <StationCover src={getCover(channel)} title={channel.title} />
+                                    <div className="radio-board-info">
                                         <h1>{channel.title}</h1>
                                         <p>{track.title}</p>
-                                        <small>{track.artist} · SomaFM live stream</small>
+                                        <small>
+                                            <a href={"https://somafm.com/" + channel.id + "/"} target="_blank" rel="noopener noreferrer">SomaFM</a>
+                                            {" · "}<span>{getGenres(channel).join(" / ")}</span>
+                                        </small>
+                                        <div className="radio-board-controls">
+                                            <button type="button" onClick={() => stepChannel(-1)} className="radio-icon-button" aria-label="Previous station"><SkipBack size={24} fill="currentColor" /></button>
+                                            {renderPlayButton("radio-board-play", 26)}
+                                            <button type="button" onClick={() => stepChannel(1)} className="radio-icon-button" aria-label="Next station"><SkipForward size={24} fill="currentColor" /></button>
+                                        </div>
                                     </div>
                                 </div>
-                                <div className="radio-shop-controls">
-                                    <button type="button" onClick={togglePlayback} disabled={isLoading} className="radio-shop-main-play" aria-label={isPlaying ? "Pause" : "Play"}>
-                                        {isLoading ? <span className="radio-shop-spinner"/> : isPlaying ? <Pause size={20}/> : <Play size={20}/>}
-                                    </button>
-                                    <div className="radio-shop-eq">{renderEqualizer()}</div>
-                                    <div className="radio-shop-volume">
-                                        <Volume2 size={14}/>
-                                        <input type="range" min="0" max="100" value={volume} onChange={(event) => handleVolumeChange(Number(event.target.value))} aria-label="Volume"/>
-                                    </div>
-                                </div>
-                                {error && <p className="radio-player-error mt-3 rounded px-2 py-1 text-xs">{error}</p>}
-                            </div>
-                        </section>
+                                {renderVolume()}
+                                {renderError()}
+                            </section>
 
-                        <section className="radio-shop-browse">
-                            <div className="radio-shop-shelf-heading">
-                                <div><span className="radio-shop-section-label">THE COLLECTION</span><h2>Browse the records</h2></div>
-                                <span className="radio-shop-count">{channels.length} STATIONS · {genreGroups.length} SHELVES</span>
+                            <div className="radio-window" aria-hidden="true">
+                                <img src="/radio/window.png" alt="" />
+                                <img className="radio-chime" src="/radio/chime.png" alt="" />
                             </div>
-                            <div className="radio-shop-genre-shelves">
-                                {groupedChannels.map((group) => (
-                                    <section className="radio-shop-genre-row" key={group.genre}>
-                                        <div className="radio-shop-genre-heading">
-                                            <h3>{group.genre}</h3>
-                                            <span>{String(group.items.length).padStart(2, "0")} RECORDS</span>
-                                        </div>
-                                        <div className="radio-shop-wood-shelf">
-                                            <div className="radio-shop-carousel" onScroll={updateCarouselFocus} onLoad={updateCarouselFocus}>
-                                                {group.items.map((item) => (
-                                                    <button key={item.id} type="button" onClick={(event) => { const card = event.currentTarget; const rail = card.parentElement; rail?.scrollTo({ left: card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2, behavior: "smooth" }); selectChannel(item) }} data-center={item.id === channel.id ? "true" : "false"} className={"radio-shop-sleeve " + (item.id === channel.id ? "is-current" : "")} aria-pressed={item.id === channel.id}>
-                                                        <span className="radio-shop-sleeve-art"><img src={item.xlimage || item.largeimage || item.image} alt="" loading="lazy"/><i/></span>
-                                                        <span className="radio-shop-sleeve-title">{item.title}</span>
-                                                        <span className="radio-shop-sleeve-genre">{item.description || group.genre}</span>
-                                                        {item.id === channel.id && <span className="radio-shop-playing-tag">NOW PLAYING</span>}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                            <div className="radio-shop-shelf-front"/>
-                                        </div>
-                                    </section>
+                        </main>
+
+                        <section className="radio-counter" aria-label="Stations">
+                            <div className="radio-tabs">
+                                {tabs.map((tab) => (
+                                    <button key={tab} type="button" onClick={() => setActiveTab(tab)} aria-pressed={tab === activeTab}>{tab}</button>
                                 ))}
                             </div>
-                            <p className="radio-shop-hint">SCROLL SIDEWAYS TO BROWSE · PICK A RECORD TO TUNE IN</p>
+                            <div className="radio-shelf">
+                                <div className="radio-shelf-rail" ref={shelfRef} {...shelfDrag}>
+                                    {visibleChannels.map((item) => (
+                                        <button key={item.id} type="button" onClick={() => selectChannel(item)} aria-pressed={item.id === channel.id}
+                                            title={item.description || item.title} className={cn("radio-sleeve", item.id === channel.id && "is-current")}>
+                                            <StationCover src={getThumbnail(item)} title={item.title} />
+                                            <span className="radio-sleeve-title">{item.title}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="radio-cabinet" aria-hidden="true" />
                         </section>
-                    </main>
-                    <footer className="radio-shop-footer relative z-10 flex items-center justify-between px-5 py-4 sm:px-9">
-                        <span>GOOD MUSIC, SLOW DAYS.</span>
-                        <a href={"https://somafm.com/" + channel.id + "/"} target="_blank" rel="noopener noreferrer">CHANNEL INFO ↗</a>
-                    </footer>
+
+                        <div className="radio-shop-foliage" aria-hidden="true">
+                            {SHOP_FOLIAGE.map(([name, className]) => (
+                                <img key={className} className={className} src={"/radio/" + name + ".png"} alt="" />
+                            ))}
+                        </div>
+                    </div>
                 </div>
             )}
-
         </>
     )
 }
