@@ -678,6 +678,10 @@
   .radio-board-info h1 { font-size: 32px; }
   .radio-board-controls { margin-top: 20px; }
 }
+/* Large monitors: scale the whole scene (radio and about) up so it fills the room. */
+@media (min-width: 2400px) and (min-height: 1280px) {
+  .radio-shop-scene { zoom: 1.1; }
+}
 @media (max-width: 1380px) {
   .radio-window { display: none; }
 }

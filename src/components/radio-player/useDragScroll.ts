@@ -25,7 +25,7 @@ export function useDragScroll<T extends HTMLElement>() {
             event.currentTarget.setPointerCapture(event.pointerId)
             event.currentTarget.dataset.dragging = "true"
         }
-        event.currentTarget.scrollLeft = state.left - distance
+        event.currentTarget.scrollLeft = state.left - distance / (event.currentTarget.currentCSSZoom ?? 1)
     }
 
     const endDrag = (event: PointerEvent<T>) => {

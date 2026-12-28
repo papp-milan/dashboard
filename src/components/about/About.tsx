@@ -2,6 +2,7 @@ import type { CSSProperties } from "react"
 import { Dialog } from "radix-ui"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { GrandfatherClock } from "./GrandfatherClock"
 import "./about.css"
 
 const STACK = [
@@ -37,7 +38,7 @@ const FOLIAGE = [
 ]
 
 /* Props on the counter, in art pixels: x from the screen centre, y above the counter top, width. */
-const PROPS: { src: string; x: number; y: number; w: number; flip?: boolean }[] = [
+const PROPS: { src: string; x: number; y: number; w: number; flip?: boolean; className?: string }[] = [
     { src: "radio/crown", x: -165, y: -34, w: 81 },
     { src: "radio/crown", x: 8, y: -34, w: 81, flip: true },
     { src: "radio/crown", x: 80, y: -35, w: 81 },
@@ -46,8 +47,9 @@ const PROPS: { src: string; x: number; y: number; w: number; flip?: boolean }[] 
     { src: "about/books-left", x: -162, y: 0, w: 31 },
     { src: "about/cup", x: -127, y: 0, w: 11 },
     { src: "radio/goldrecord", x: -112, y: 0, w: 24 },
-    { src: "radio/pot", x: -85, y: 0, w: 26 },
-    { src: "radio/sprig", x: -83, y: 20, w: 23 },
+    { src: "about/tall-plant", x: -91, y: 0, w: 38, className: "is-roomy" },
+    { src: "radio/pot", x: -85, y: 0, w: 26, className: "is-compact" },
+    { src: "radio/sprig", x: -83, y: 20, w: 23, className: "is-compact" },
     { src: "about/speaker", x: -53, y: 0, w: 17 },
     { src: "about/radio", x: -33, y: 0, w: 26 },
     { src: "about/speaker", x: -4, y: 0, w: 17 },
@@ -104,9 +106,10 @@ export function About() {
                                     </div>
                                 ))}
                             </section>
+                            <GrandfatherClock />
                             <div className="about-props" aria-hidden="true">
-                                {PROPS.map(({ src, x, y, w, flip }) => (
-                                    <img key={src + x} src={"/" + src + ".png"} alt=""
+                                {PROPS.map(({ src, x, y, w, flip, className }) => (
+                                    <img key={src + x} className={className} src={"/" + src + ".png"} alt=""
                                         style={{ "--x": x, "--y": y, "--w": w, transform: flip ? "scaleX(-1)" : undefined } as CSSProperties} />
                                 ))}
                             </div>
