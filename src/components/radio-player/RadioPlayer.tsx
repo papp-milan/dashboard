@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
-import { Play, Pause, SkipBack, SkipForward, Volume2, Maximize2, X } from "lucide-react"
+import { Play, Pause, SkipBack, SkipForward, Volume2, Maximize2, ChevronDown, X } from "lucide-react"
 import "@fontsource/jersey-10/400.css"
 import { cn } from "@/lib/utils"
-import { PixelCover } from "./PixelCover"
+import { StationCover } from "./StationCover"
+import { StationMenu } from "./StationMenu"
+import { useDragScroll } from "./useDragScroll"
 import "./radio-player.css"
 
 const CHANNELS_URL = "https://api.somafm.com/channels.json"
@@ -29,6 +31,18 @@ const GENRE_TABS: Record<string, string[]> = {
 }
 const TABS = ["All", ...Object.keys(GENRE_TABS), "More"]
 
+const MINI_FOLIAGE = [
+    ["crown", "leaf-l1"], ["bush", "leaf-l2"], ["sprig", "leaf-l3"], ["sprig", "leaf-l4"], ["sprig", "leaf-l5"], ["sprig", "leaf-l6"],
+    ["crown", "leaf-r1"], ["bush", "leaf-r2"], ["sprig", "leaf-r3"], ["sprig", "leaf-r4"], ["sprig", "leaf-r5"], ["sprig", "leaf-r6"],
+]
+
+const SHOP_FOLIAGE = [
+    ["canopy", "is-canopy-l"], ["canopy", "is-canopy-r"], ["canopy", "is-canopy-cl"], ["canopy", "is-canopy-cr"],
+    ["crown", "is-crown-l"], ["crown", "is-crown-c"], ["crown", "is-crown-r"],
+    ["crown", "is-side-l"], ["crown", "is-side-r"], ["sprig", "is-post-l"], ["sprig", "is-post-r"],
+    ["bush", "is-bush-l"], ["bush", "is-bush-r"], ["crown", "is-bush-l2"], ["crown", "is-bush-r2"],
+]
+
 function getGenres(channel: Channel) {
     return (channel.genre || "other").split("|").map((genre) => genre.trim().toLowerCase()).filter(Boolean)
 }
@@ -41,6 +55,10 @@ function matchesTab(channel: Channel, tab: string) {
 }
 
 function getCover(channel: Channel) {
+    return channel.xlimage || channel.largeimage || channel.image
+}
+
+function getThumbnail(channel: Channel) {
     return channel.largeimage || channel.image
 }
 
@@ -78,6 +96,7 @@ export function RadioPlayer() {
     const desktopBars = useRef<(HTMLDivElement | null)[]>([])
     const frameRef = useRef(0)
     const shelfRef = useRef<HTMLDivElement>(null)
+    const shelfDrag = useDragScroll<HTMLDivElement>()
 
     const [channels, setChannels] = useState<Channel[]>(FALLBACK_CHANNELS)
     const [channel, setChannel] = useState<Channel>(FALLBACK_CHANNELS[0])
@@ -324,20 +343,26 @@ export function RadioPlayer() {
     const renderNow = () => (
         <>
             <div className="radio-mini-cover" data-playing={isPlaying}>
-                <PixelCover src={getCover(channel)} title={channel.title} />
+                <StationCover src={getCover(channel)} title={channel.title} />
             </div>
-            <div className="radio-mini-text">
-                <small>SomaFM</small>
-                <strong>{channel.title}</strong>
-                <span>{track.title}</span>
-            </div>
+            <StationMenu stations={channels} currentId={channel.id} onSelect={(id) => {
+                const next = channels.find((item) => item.id === id)
+                if (next) selectChannel(next)
+            }}>
+                <span className="radio-mini-text">
+                    <small>SomaFM</small>
+                    <strong>{channel.title}</strong>
+                    <span>{track.title}</span>
+                </span>
+                <ChevronDown size={18} aria-hidden="true" />
+            </StationMenu>
         </>
     )
 
     const renderMiniFoliage = () => (
         <div className="radio-mini-foliage" aria-hidden="true">
-            {["bush", "sprig", "sprig", "sprig", "sprig", "bush"].map((name, index) => (
-                <img key={index} src={"/radio/" + name + ".png"} alt="" />
+            {MINI_FOLIAGE.map(([name, className], index) => (
+                <img key={index} className={className} src={"/radio/" + name + ".png"} alt="" />
             ))}
         </div>
     )
@@ -375,7 +400,7 @@ export function RadioPlayer() {
                                 {channels.slice(0, 5).map((item) => (
                                     <button key={item.id} type="button" onClick={() => selectChannel(item)} aria-label={"Play " + item.title}
                                         className={cn("radio-mini-record", item.id === channel.id && "is-current")}>
-                                        <PixelCover src={getCover(item)} title={item.title} />
+                                        <StationCover src={getThumbnail(item)} title={item.title} />
                                     </button>
                                 ))}
                                 {renderVolume()}
@@ -402,6 +427,7 @@ export function RadioPlayer() {
                 <div className="radio-shop" role="dialog" aria-modal="true" aria-label="SomaFM Music Corner">
                     <div className="radio-shop-scene">
                         <div className="radio-shop-posts" aria-hidden="true" />
+                        <div className="radio-shop-lights" aria-hidden="true" />
 
                         <header className="radio-shop-header">
                             <div className="radio-sign">
@@ -420,14 +446,23 @@ export function RadioPlayer() {
                             </div>
 
                             <div className="radio-deck" data-playing={isPlaying} aria-hidden="true">
-                                <div className="radio-deck-label"><PixelCover src={getCover(channel)} title="" /></div>
+                                <img className="radio-wallshelf" src="/radio/wallshelf.png" alt="" />
+                                <div className="radio-deck-platter">
+                                    <div className="radio-deck-record"><StationCover src={getCover(channel)} title="" /></div>
+                                </div>
                                 <img className="radio-deck-arm" src="/radio/arm.png" alt="" />
                             </div>
 
                             <section className="radio-board" aria-label="Now playing">
+                                <div className="radio-board-top" aria-hidden="true">
+                                    <img src="/radio/goldrecord.png" alt="" />
+                                    <img src="/radio/poster.png" alt="" />
+                                    <img src="/radio/cat.png" alt="" />
+                                </div>
+                                <img className="radio-board-leaf" src="/radio/sprig.png" alt="" />
                                 <h2>NOW PLAYING</h2>
                                 <div className="radio-board-body">
-                                    <PixelCover src={getCover(channel)} title={channel.title} />
+                                    <StationCover src={getCover(channel)} title={channel.title} />
                                     <div className="radio-board-info">
                                         <h1>{channel.title}</h1>
                                         <p>{track.title}</p>
@@ -459,22 +494,23 @@ export function RadioPlayer() {
                                 ))}
                             </div>
                             <div className="radio-shelf">
-                                <div className="radio-shelf-rail" ref={shelfRef}>
+                                <div className="radio-shelf-rail" ref={shelfRef} {...shelfDrag}>
                                     {visibleChannels.map((item) => (
                                         <button key={item.id} type="button" onClick={() => selectChannel(item)} aria-pressed={item.id === channel.id}
                                             title={item.description || item.title} className={cn("radio-sleeve", item.id === channel.id && "is-current")}>
-                                            <PixelCover src={getCover(item)} title={item.title} />
+                                            <StationCover src={getThumbnail(item)} title={item.title} />
                                             <span className="radio-sleeve-title">{item.title}</span>
                                         </button>
                                     ))}
                                 </div>
                             </div>
+                            <div className="radio-cabinet" aria-hidden="true" />
                         </section>
 
                         <div className="radio-shop-foliage" aria-hidden="true">
-                            <img src="/radio/canopy.png" alt="" /><img src="/radio/canopy.png" alt="" />
-                            <img src="/radio/crown.png" alt="" /><img src="/radio/crown.png" alt="" />
-                            <img src="/radio/bush.png" alt="" /><img src="/radio/bush.png" alt="" />
+                            {SHOP_FOLIAGE.map(([name, className]) => (
+                                <img key={className} className={className} src={"/radio/" + name + ".png"} alt="" />
+                            ))}
                         </div>
                     </div>
                 </div>
