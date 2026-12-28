@@ -35,9 +35,13 @@ function OpenBook({ book }: { book: Book }) {
             <div className="book-leaf">
                 <div className="book-page book-page-left">
                     <Dialog.Title>{book.title}</Dialog.Title>
+                    <p className="book-author">{book.author}</p>
                     <div className="book-rating" role="img" aria-label={`Rated ${book.rating} out of 5`}>
                         {[1, 2, 3, 4, 5].map((star) => (
-                            <Star key={star} size={20} fill={star <= book.rating ? "currentColor" : "none"} />
+                            <span key={star}>
+                                <Star size={20} fill={star <= book.rating ? "currentColor" : "none"} />
+                                {star - .5 === book.rating && <Star className="book-half-star" size={20} fill="currentColor" />}
+                            </span>
                         ))}
                     </div>
                     <p className="book-status">

@@ -104,7 +104,10 @@
 .book-page-right { left: 50%; border-left: 0; box-shadow: inset 22px 0 22px -18px rgba(56, 36, 28, .5); font-size: 18px; line-height: 1.6; }
 .book-page-left { border-right: 0; box-shadow: inset -22px 0 22px -18px rgba(56, 36, 28, .5); backface-visibility: hidden; }
 .book-page-left h2 { font: 400 clamp(28px, 6vw, 42px)/1 "Jersey 10", ui-monospace, monospace; }
+.book-author { margin-top: 8px; font-size: 17px; opacity: .8; }
 .book-rating { display: flex; gap: 3px; margin-top: 18px; color: #a85528; }
+.book-rating span { position: relative; }
+.book-half-star { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
 .book-status { display: flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 16px; font-weight: 600; }
 .book-status svg { flex: none; }
 /* Left half: page on the inside, cover on the outside. It starts folded over the right page. */
