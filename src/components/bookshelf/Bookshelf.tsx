@@ -6,23 +6,16 @@ import { Cat, CatProp } from "@/components/cats/Cat"
 import { BOOKS, type Book } from "./books"
 import "./bookshelf.css"
 
-/* Cover colour and the colour of its bands. */
-const COVERS = [
-    ["#8c4a45", "#f0dfb4"], ["#3f4f86", "#f0dfb4"], ["#4f8060", "#f0dfb4"], ["#e8bb62", "#8c5a35"], ["#5b4470", "#f0dfb4"],
-    ["#b8513b", "#f0dfb4"], ["#2f6b6b", "#f0dfb4"], ["#c7ad82", "#7a492f"], ["#54623c", "#f0dfb4"],
-]
-
 const FOLIAGE = [
     ["canopy", "is-canopy-l"], ["canopy", "is-canopy-r"], ["canopy", "is-canopy-cl"], ["canopy", "is-canopy-cr"],
     ["crown", "is-crown-l"], ["crown", "is-crown-c"], ["crown", "is-crown-r"], ["bush", "is-bush-l"], ["bush", "is-bush-r"],
 ]
 
-/* Size follows from the title and colour from the position, so a book looks the same on every visit
-   and never has a neighbour in its own colour. */
+/* Size follows from the title, so a book looks the same on every visit. */
 function getLook(book: Book) {
     let hash = 7
     for (const char of book.title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-    const [cover, band] = COVERS[BOOKS.indexOf(book) * 4 % COVERS.length]
+    const [cover, band] = book.cover
     return { "--cover": cover, "--band": band, "--w": 11 + (hash >>> 8) % 7, "--h": 40 + (hash >>> 12) % 13 } as CSSProperties
 }
 
