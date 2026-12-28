@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react"
 import { Dialog } from "radix-ui"
 import { X } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { GrandfatherClock } from "./GrandfatherClock"
 import "./about.css"
 
@@ -13,7 +12,7 @@ const STACK = [
     ["Fonts", "Lora & Jersey 10", "Serif for the dashboard, pixel for signs"],
     ["3D globe", "Three.js", "Rendered through React Three Fiber"],
     ["Backend", "None", "A static site, no server or database"],
-    ["Radio", "SomaFM API", "Streams and track info, Web Audio visualizer"],
+    ["Live data", "SomaFM & Open-Meteo", "Radio streams, weather data by Open-Meteo.com"],
     ["Hosting", "GitHub Pages", "Built and deployed by GitHub Actions"],
 ]
 
@@ -63,20 +62,9 @@ const PROPS: { src: string; x: number; y: number; w: number; flip?: boolean; cla
 ]
 
 /* Shares the shop scene styles (.radio-shop-*) with the fullscreen radio. */
-export function About() {
+export function About({ open, onClose }: { open: boolean; onClose: () => void }) {
     return (
-        <Dialog.Root>
-            <Dialog.Trigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="About"
-                    className="absolute right-6 bottom-6 z-[100] block h-8 w-8 touch-manipulation rounded-full bg-transparent p-0 after:absolute after:-inset-1.5 hover:bg-transparent md:h-12 md:w-12"
-                >
-                    <img src="/icons/about/about.svg" alt="" draggable={false} className="pointer-events-none h-full w-full select-none" />
-                </Button>
-            </Dialog.Trigger>
-
+        <Dialog.Root open={open} onOpenChange={(next) => { if (!next) onClose() }}>
             <Dialog.Portal>
                 <Dialog.Content className="radio-shop about-shop" aria-describedby={undefined}>
                     <div className="radio-shop-scene">
@@ -97,7 +85,8 @@ export function About() {
 
                         <main className="about-stage">
                             <section className="radio-board about-board" aria-label="Tech stack">
-                                <img className="about-cat radio-cat" src="/radio/cat.png" alt="" />
+                                <img className="about-cat radio-cat" src="/cats/sleep-white.png" alt="" />
+                                <img className="about-yarn" src="/cats/yarn.png" alt="" />
                                 {STACK.map(([area, name, detail]) => (
                                     <div key={area}>
                                         <h2>{area}</h2>

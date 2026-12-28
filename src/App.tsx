@@ -1,15 +1,56 @@
+import {useRef, useState} from "react"
 import {Button} from "@/components/ui/button"
 import {Globe} from "@/components/globe/Globe.tsx"
 import {RadioPlayer} from "@/components/radio-player/RadioPlayer.tsx"
 import {About} from "@/components/about/About.tsx"
+import {Bookshelf} from "@/components/bookshelf/Bookshelf.tsx"
+import {Cafe, type CafeRoom} from "@/components/cafe/Cafe.tsx"
+import {CafeFront} from "@/components/cafe/CafeFront.tsx"
 import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover"
 import {ExternalLink} from "lucide-react"
+import {cn} from "@/lib/utils"
 
 const QUICK_LINKS_FOLIAGE = [
     ["crown", "leaf-tr"], ["sprig", "leaf-tl"], ["sprig", "leaf-t"], ["bush", "leaf-br"], ["sprig", "leaf-bl"],
 ]
 
+/* Scene changes fade to black, swap behind it and fade back in. */
+const FADE_MS = 160
+const HOLD_MS = 50
+
+function afterFrame(ms: number, callback: () => void) {
+    requestAnimationFrame(() => window.setTimeout(callback, ms))
+}
+
 export default function App() {
+    const [room, setRoom] = useState<CafeRoom | "cafe" | null>(null)
+    const [lastRoom, setLastRoom] = useState<CafeRoom | null>(null)
+    /* The radio can also be opened from the landing page; closing it leads back to where it was opened. */
+    const [cameFromCafe, setCameFromCafe] = useState(false)
+
+    const [isBlack, setIsBlack] = useState(false)
+    const isChanging = useRef(false)
+
+    const changeRoom = (next: CafeRoom | "cafe" | null) => {
+        if (isChanging.current) return
+        isChanging.current = true
+        setIsBlack(true)
+        /* Counted from drawn frames, so a slow device does not show the swap itself. */
+        afterFrame(FADE_MS + 20, () => {
+            setRoom(next)
+            afterFrame(HOLD_MS, () => {
+                isChanging.current = false
+                setIsBlack(false)
+            })
+        })
+    }
+
+    const enterRoom = (next: CafeRoom) => {
+        setLastRoom(next)
+        setCameFromCafe(true)
+        changeRoom(next)
+    }
+
     return (
         <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-6 text-foreground">
 
@@ -20,6 +61,8 @@ export default function App() {
                     backgroundImage: "url('/backgrounds/1.gif')",
                 }}
             />
+
+            <CafeFront onEnter={() => { setLastRoom(null); changeRoom("cafe") }} />
 
             {/* Top left logo */}
             <a
@@ -180,32 +223,22 @@ export default function App() {
                 </div>
             </div>
 
-            <RadioPlayer />
+            <RadioPlayer
+                isFullscreen={room === "radio"}
+                onFullscreenChange={(open) => {
+                    if (open) setCameFromCafe(false)
+                    changeRoom(open ? "radio" : cameFromCafe ? "cafe" : null)
+                }}
+            />
+            <Cafe open={room === "cafe"} returningFrom={lastRoom} onClose={() => changeRoom(null)} onSelect={enterRoom} />
+            <About open={room === "about"} onClose={() => changeRoom("cafe")} />
+            <Bookshelf open={room === "bookshelf"} onClose={() => changeRoom("cafe")} />
 
-            {/* Bottom right about */}
-            <About />
-
-            {/* Foreground content */}
-            <section className="relative z-10 flex flex-col items-center gap-6 text-center">
-                <div className="space-y-2">
-                    <h1 className="text-5xl font-semibold tracking-tight text-[#F0E8DC]">
-                        Life Is Peak
-                    </h1>
-                </div>
-
-                <Button
-                    className="
-                        border border-[#493E35]
-                        bg-[#211D1A]
-                        text-[#F0E8DC]
-                        hover:bg-[#2D2722]
-                    "
-                >
-                    Does nothing.
-                </Button>
-
-
-            </section>
+            <div
+                aria-hidden="true"
+                className={cn("fixed inset-0 z-[300] bg-black transition-opacity ease-in-out", isBlack ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0")}
+                style={{ transitionDuration: `${FADE_MS}ms` }}
+            />
         </main>
     )
 }

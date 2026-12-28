@@ -1,0 +1,226 @@
+/* Café front on the landing page and the room behind the door.
+   App.tsx must import Cafe after RadioPlayer so the overrides win. */
+
+/* ---------- Front ---------- */
+/* Same box as the background picture (cover, centred), so its children stick to the painted café. */
+.cafe-front { position: absolute; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+.cafe-front-picture {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 180cqh);
+  aspect-ratio: 1440 / 800;
+  transform: translate(-50%, -50%);
+  --u: calc(max(100cqw, 180cqh) / 1440);
+}
+/* Wooden sign like the ones inside, hanging from the edge of the roof on two ropes. */
+.cafe-front-name {
+  position: absolute;
+  top: calc(352 * var(--u));
+  left: calc(712 * var(--u));
+  display: grid;
+  width: calc(312 * var(--u));
+  height: calc(46 * var(--u));
+  place-items: center;
+  border: calc(3 * var(--u)) solid #2c1a16;
+  background: url("/radio/wood.png") 0 0 / calc(288 * var(--u)) auto;
+  box-shadow: inset 0 calc(3 * var(--u)) #b0754a, 0 calc(4 * var(--u)) 0 rgba(20, 12, 10, .5);
+  color: #f3d3a0;
+  font: 400 calc(40 * var(--u))/1 "Jersey 10", ui-monospace, monospace;
+  letter-spacing: .06em;
+  text-shadow: 0 calc(2 * var(--u)) #2c1a16;
+  white-space: nowrap;
+  image-rendering: pixelated;
+}
+.cafe-front-name::before,
+.cafe-front-name::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 9%;
+  width: calc(6 * var(--u));
+  height: calc(27 * var(--u));
+  border: solid #2c1a16;
+  border-width: 0 calc(1 * var(--u));
+  background: repeating-linear-gradient(#d9b37c 0 calc(3 * var(--u)), #9a6b3f 0 calc(6 * var(--u)));
+}
+.cafe-front-name::after { right: 9%; left: auto; }
+/* Portrait screens crop the picture right of the notice boards. */
+@media (max-aspect-ratio: 4/5) {
+  .cafe-front-name { left: calc(704 * var(--u)); width: calc(188 * var(--u)); height: calc(40 * var(--u)); font-size: calc(29 * var(--u)); letter-spacing: .03em; }
+}
+.cafe-door {
+  position: absolute;
+  top: calc(352 * var(--u));
+  left: calc(395 * var(--u));
+  width: calc(312 * var(--u));
+  height: calc(340 * var(--u));
+  border-radius: calc(130 * var(--u)) calc(130 * var(--u)) 0 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+/* The open half of the door. */
+.cafe-door-light {
+  position: absolute;
+  top: calc(93 * var(--u));
+  left: calc(145 * var(--u));
+  width: calc(72 * var(--u));
+  height: calc(207 * var(--u));
+  background: linear-gradient(#f7b45a, #b8672f);
+  mix-blend-mode: screen;
+  opacity: .22;
+  transition: opacity .3s ease;
+}
+.cafe-door:is(:hover, :focus-visible) .cafe-door-light { opacity: .5; }
+
+/* Small wooden sign shown on hover; always visible where there is no hover. */
+.cafe-label {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  padding: 5px 14px 6px;
+  border: 3px solid #2c1a16;
+  background: #7a492f;
+  box-shadow: inset 0 3px #b0754a;
+  color: #f3d3a0;
+  font: 400 24px/1 "Jersey 10", ui-monospace, monospace;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.cafe-door .cafe-label { top: calc(150 * var(--u)); left: calc(181 * var(--u)); }
+:is(.cafe-door, .cafe-object):is(:hover, :focus-visible) .cafe-label { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) {
+  .cafe-object .cafe-label { opacity: 1; transform: translate(-50%, 0); }
+  .cafe-door-light { opacity: .4; }
+}
+
+/* ---------- Room ---------- */
+.cafe-stage {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(10 * var(--p));
+  padding-top: calc(30 * var(--p));
+}
+.cafe-floor {
+  position: relative;
+  z-index: 2;
+  height: calc(40 * var(--p));
+  margin-top: calc(-14 * var(--p));
+  border-top: calc(2 * var(--p)) solid var(--wood-ink);
+  background: linear-gradient(rgba(20, 12, 10, .5), rgba(20, 12, 10, .25)), url("/radio/wood.png") 0 0 / calc(96 * var(--p)) auto;
+}
+.cafe-spot { position: relative; flex: none; }
+.cafe-object { position: relative; display: block; }
+.cafe-object img { width: calc(var(--w) * var(--p)); transition: filter .18s ease; }
+.cafe-object:is(:hover, :focus-visible) img { filter: brightness(1.15) drop-shadow(0 0 14px rgba(247, 180, 90, .55)); }
+.cafe-object .cafe-label { bottom: calc(100% + 3 * var(--p)); }
+.cafe-spot .cafe-globe { position: absolute; z-index: 1; bottom: 100%; left: calc(75 * var(--p)); }
+.cafe-window {
+  position: absolute;
+  bottom: calc(100% + 18 * var(--p));
+  left: calc(50% - 29 * var(--p));
+  width: calc(58 * var(--p));
+}
+.cafe-bar {
+  display: flex;
+  width: calc(112 * var(--p));
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(5 * var(--p));
+}
+.cafe-bar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: inherit;
+  height: calc(48 * var(--p));
+  border: var(--p) solid var(--wood-ink);
+  background: linear-gradient(var(--wood-ink) 0 0) 0 calc(5 * var(--p)) / 100% var(--p) no-repeat, url("/radio/wood.png") 0 0 / calc(96 * var(--p)) auto;
+  box-shadow: inset 0 var(--p) var(--wood-hi);
+}
+.cafe-bar img { width: calc(var(--w) * var(--p)); margin-bottom: calc(48 * var(--p)); }
+
+/* Zero-size anchor at the floor line; children sit in art pixels, x from the centre and y above the floor. */
+.cafe-wall { position: absolute; bottom: 0; left: 50%; }
+.cafe-climbing, .cafe-portrait { position: absolute; bottom: calc(var(--y) * var(--p)); left: calc(var(--x) * var(--p)); }
+.cafe-climbing { --x: -224; --y: 98; }
+.cafe-climbing .cat { position: absolute; }
+.cafe-climbing .is-top { bottom: calc(49 * var(--p)); left: calc(64 * var(--p)); }
+.cafe-climbing .is-low { bottom: calc(13 * var(--p)); left: calc(-2 * var(--p)); animation-delay: -3s; }
+.cafe-portrait { --x: 67; --y: 114; filter: drop-shadow(var(--p) var(--p) 0 rgba(12, 14, 16, .4)); }
+.cafe-tree { position: relative; flex: none; }
+.cafe-tree .radio-cat { position: absolute; bottom: calc(111 * var(--p)); left: calc(15 * var(--p)); }
+
+/* Everything on the floor in front of the furniture. */
+.cafe-pets { position: absolute; z-index: 4; inset: auto 0 0; height: calc(40 * var(--p)); pointer-events: none; }
+.cafe-pets > * { position: absolute; bottom: calc(var(--y) * var(--p)); left: calc(50% + var(--x) * var(--p)); }
+.cafe-pets > :nth-child(1) { --x: -212; --y: 16; }
+.cafe-pets > :nth-child(2) { --x: -187; --y: 16; }
+.cafe-pets > :nth-child(3) { --x: -158; --y: 15; }
+.cafe-pets > :nth-child(4) { --x: -128; --y: 15; }
+.cafe-pets > :nth-child(5) { --x: 38; --y: 15; }
+.cafe-pets > :nth-child(6) { --x: 106; --y: 12; }
+.cafe-pets > .cafe-stroll { --y: 3; left: 0; width: 100%; animation: cafe-stroll 44s linear infinite; }
+/* The cat walks across, turns around and comes back. */
+@keyframes cafe-stroll {
+  0% { transform: translateX(14%); }
+  50% { transform: translateX(80%); }
+  100% { transform: translateX(14%); }
+}
+.cafe-stroll .cat { animation: cat-walk .8s step-end infinite, cafe-turn 44s step-end infinite; }
+@keyframes cafe-turn {
+  0% { transform: none; }
+  50% { transform: scaleX(-1); }
+}
+
+@media (max-width: 1380px) {
+  .cafe-shop { --p: 2.5px; }
+}
+@media (max-width: 1180px) {
+  .cafe-bar, .cafe-climbing, .cafe-pets > :nth-child(-n + 2) { display: none; }
+  .cafe-portrait { --x: 6; }
+  .cafe-pets > :nth-child(3) { --x: -98; --y: 4; }
+  .cafe-pets > :nth-child(4) { --x: -67; --y: 6; }
+  .cafe-pets > :nth-child(5) { --x: -18; }
+  .cafe-pets > :nth-child(6) { --x: 50; }
+}
+@media (max-height: 850px) {
+  .cafe-shop { --p: 2.5px; }
+}
+@media (max-height: 720px), (max-width: 860px) {
+  .cafe-shop { --p: 2px; }
+}
+@media (max-width: 620px) {
+  .cafe-shop { --p: 1.25px; }
+  .cafe-stage { gap: calc(12 * var(--p)); }
+  .cafe-window { bottom: calc(100% + 44 * var(--p)); }
+  .cafe-tree { display: none; }
+  .cafe-climbing { display: block; --x: -132; --y: 196; }
+  .cafe-portrait { --x: -30; --y: 130; }
+  .cafe-pets > :nth-child(1) { display: block; --x: -128; --y: 6; }
+  .cafe-pets > :nth-child(2) { display: block; --x: -103; --y: 6; }
+  .cafe-pets > :nth-child(3) { --x: 76; --y: 5; }
+  .cafe-pets > :nth-child(4) { --x: 107; --y: 5; }
+  .cafe-pets > :nth-child(5) { --x: 36; --y: 10; }
+  .cafe-pets > :nth-child(6) { display: none; }
+  .cafe-label { padding-inline: 9px; font-size: 19px; }
+  .cafe-object[data-room="bookshelf"] .cafe-label { left: 36%; }
+  .cafe-globe .cafe-label { display: none; }
+}
+@media (max-height: 560px) {
+  .cafe-wall, .cafe-window { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cafe-pets > .cafe-stroll, .cafe-stroll .cat { animation: none; }
+  .cafe-pets > .cafe-stroll { left: 58%; }
+  .cafe-door-light, .cafe-label, .cafe-object img { transition: none; }
+}

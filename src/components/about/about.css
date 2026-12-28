@@ -36,6 +36,8 @@
 .about-board small { display: block; margin-top: 3px; color: #b7a99a; font-size: 14px; line-height: 1.4; }
 .about-cat { position: absolute; right: calc(23 * var(--p)); bottom: calc(100% + 3px); width: calc(38 * var(--p)); }
 
+.about-yarn { position: absolute; right: calc(68 * var(--p)); bottom: calc(100% + 3px); width: calc(20 * var(--p)); }
+
 /* Zero-size anchor at the centre of the counter edge; the counter hides what hangs below it. */
 .about-props { position: absolute; bottom: 0; left: 50%; pointer-events: none; }
 .about-props img {

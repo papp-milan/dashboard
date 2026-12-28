@@ -1,0 +1,11 @@
+/* The canvas fills the glass (46 x 80 art pixels at 6, 6) behind the 58 x 96 frame. */
+.window-view { position: relative; }
+.window-view img { position: relative; display: block; width: 100%; }
+.window-view canvas {
+  position: absolute;
+  top: calc(6 / 96 * 100%);
+  left: calc(6 / 58 * 100%);
+  width: calc(46 / 58 * 100%);
+  height: calc(80 / 96 * 100%);
+  image-rendering: pixelated;
+}

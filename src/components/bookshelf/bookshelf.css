@@ -1,0 +1,161 @@
+/* Bookshelf scene. Builds on the shop styles in radio-player.css; --p is one art pixel.
+   App.tsx must import Bookshelf after RadioPlayer so these overrides win. */
+.bookshelf-stage {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(34 * var(--p)) 20px 0;
+}
+.bookshelf-floor {
+  position: relative;
+  z-index: 2;
+  height: calc(30 * var(--p));
+  margin-top: calc(-12 * var(--p));
+  border-top: calc(2 * var(--p)) solid var(--wood-ink);
+  background: linear-gradient(rgba(20, 12, 10, .5), rgba(20, 12, 10, .25)), url("/radio/wood.png") 0 0 / calc(96 * var(--p)) auto;
+}
+.bookshelf-case {
+  --row: calc(64 * var(--p));
+  position: relative;
+  width: min(100%, calc(300 * var(--p)));
+  padding: calc(6 * var(--p)) calc(6 * var(--p)) calc(8 * var(--p));
+  border: 3px solid var(--wood-ink);
+  background: url("/radio/wood.png") 0 0 / calc(96 * var(--p)) auto;
+  box-shadow: inset 0 3px var(--wood-hi);
+}
+.bookshelf-cat { position: absolute; right: calc(20 * var(--p)); bottom: calc(100% + 3px); width: calc(38 * var(--p)); }
+/* Beside the case, in art pixels from its centre; needs a room wider than the case. */
+.bookshelf-pets > * { position: absolute; bottom: calc(var(--y, 0) * var(--p) - 3px); left: calc(50% + var(--x) * var(--p)); }
+.bookshelf-pets > :nth-child(1) { --x: -208; }
+.bookshelf-pets > :nth-child(2) { --x: -189; --y: 111; }
+.bookshelf-pets > :nth-child(3) { --x: -224; --y: -7; }
+.bookshelf-pets > :nth-child(4) { --x: 154; animation-delay: -2.5s; }
+.bookshelf-pets > :nth-child(5) { --x: 186; --y: -4; }
+.bookshelf-pets > :nth-child(6) { --x: 160; --y: -10; }
+@media (max-width: 1240px) {
+  .bookshelf-pets { display: none; }
+}
+/* Every wrapped line of books lands on its own board. */
+.bookshelf-case ul {
+  display: flex;
+  min-height: calc(3 * var(--row));
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: var(--p);
+  padding-inline: calc(6 * var(--p));
+  background:
+    linear-gradient(rgba(0, 0, 0, .4) calc(5 * var(--p)), transparent 0 calc(58 * var(--p)), var(--wood-hi) 0 calc(59 * var(--p)), var(--wood) 0 calc(63 * var(--p)), var(--wood-ink) 0) 0 0 / 100% var(--row),
+    #1d1210;
+  box-shadow: 0 0 0 3px var(--wood-ink);
+}
+.bookshelf-case li { display: flex; height: var(--row); align-items: flex-end; padding-bottom: calc(6 * var(--p)); }
+
+.book-spine {
+  position: relative;
+  width: calc(var(--w) * var(--p));
+  height: calc(var(--h) * var(--p));
+  background:
+    linear-gradient(transparent calc(5 * var(--p)), var(--band) 0 calc(6 * var(--p)), transparent 0 calc(8 * var(--p)), var(--band) 0 calc(9 * var(--p)), transparent 0 calc(100% - 7 * var(--p)), var(--band) 0 calc(100% - 6 * var(--p)), transparent 0),
+    linear-gradient(to right, rgba(255, 255, 255, .2) var(--p), transparent 0 calc(100% - 2 * var(--p)), rgba(0, 0, 0, .28) 0),
+    var(--cover);
+  transition: transform .18s ease;
+}
+.book-spine:is(:hover, :focus-visible) { transform: translateY(calc(-4 * var(--p))); }
+.book-spine[data-finished="false"]::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 1.5 * var(--p));
+  width: calc(3 * var(--p));
+  height: calc(5 * var(--p));
+  background: #d98250;
+}
+
+/* ---------- Open book ---------- */
+.book-overlay { position: fixed; z-index: 210; inset: 0; background: rgba(20, 14, 12, .72); animation: book-fade .2s ease; }
+.book-dialog {
+  position: fixed;
+  z-index: 211;
+  top: 50%;
+  left: 50%;
+  width: min(720px, calc(100vw - 32px));
+  outline: none;
+  perspective: 1800px;
+  transform: translate(-50%, -50%);
+}
+.book-spread {
+  position: relative;
+  height: min(440px, calc(100svh - 120px));
+  transform-style: preserve-3d;
+  animation: book-centre .7s ease;
+}
+.book-page,
+.book-cover { position: absolute; inset: 0; border: 8px solid var(--cover); }
+.book-page {
+  overflow-y: auto;
+  padding: clamp(16px, 5%, 34px);
+  background: #efe2c6;
+  color: #38241c;
+  overflow-wrap: break-word;
+}
+.book-page-right { left: 50%; border-left: 0; box-shadow: inset 22px 0 22px -18px rgba(56, 36, 28, .5); font-size: 18px; line-height: 1.6; }
+.book-page-left { border-right: 0; box-shadow: inset -22px 0 22px -18px rgba(56, 36, 28, .5); backface-visibility: hidden; }
+.book-page-left h2 { font: 400 clamp(28px, 6vw, 42px)/1 "Jersey 10", ui-monospace, monospace; }
+.book-rating { display: flex; gap: 3px; margin-top: 18px; color: #a85528; }
+.book-status { display: flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 16px; font-weight: 600; }
+.book-status svg { flex: none; }
+/* Left half: page on the inside, cover on the outside. It starts folded over the right page. */
+.book-leaf {
+  position: absolute;
+  inset: 0 50% 0 0;
+  transform-origin: right;
+  transform-style: preserve-3d;
+  animation: book-open .7s ease;
+}
+.book-cover {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--cover);
+  box-shadow: inset 0 0 0 3px var(--band);
+  color: var(--band);
+  font: 400 34px/1.05 "Jersey 10", ui-monospace, monospace;
+  text-align: center;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+.book-close {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(33, 29, 26, .85);
+  color: #fff;
+}
+@keyframes book-fade { from { opacity: 0; } }
+@keyframes book-open { from { transform: rotateY(180deg); } }
+@keyframes book-centre { from { transform: translateX(-25%) scale(.9); } }
+
+@media (max-height: 940px) {
+  .bookshelf-shop { --p: 2.5px; }
+}
+@media (max-height: 720px), (max-width: 860px) {
+  .bookshelf-shop { --p: 2px; }
+}
+@media (max-width: 560px) {
+  .book-page { padding: 14px; }
+  .book-page-right { font-size: 15px; line-height: 1.5; }
+  .book-rating { gap: 1px; }
+  .book-status { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-spine { transition: none; }
+  .book-overlay, .book-spread, .book-leaf { animation: none; }
+}

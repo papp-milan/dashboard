@@ -1,0 +1,36 @@
+/* Sprite sheets: one column per frame, one row per coat. */
+.cat {
+  --fw: calc(var(--w) * var(--p));
+  --fh: calc(var(--h) * var(--p));
+  display: block;
+  width: var(--fw);
+  height: var(--fh);
+  background-position: 0 calc(-1 * var(--row) * var(--fh));
+  background-size: calc(var(--frames) * var(--fw)) auto;
+  image-rendering: pixelated;
+}
+.cat-sit { --w: 32; --h: 36; --frames: 4; animation: cat-sit 5s step-end infinite; }
+.cat-play { --w: 32; --h: 36; --frames: 2; animation: cat-play 3s step-end infinite; }
+.cat-walk { --w: 44; --h: 30; --frames: 4; animation: cat-walk .8s step-end infinite; }
+
+/* Tail flick, then a blink. */
+@keyframes cat-sit {
+  0%, 62%, 83% { background-position-x: 0; }
+  40%, 56% { background-position-x: calc(-1 * var(--fw)); }
+  46% { background-position-x: calc(-2 * var(--fw)); }
+  79% { background-position-x: calc(-3 * var(--fw)); }
+}
+/* Bats at a toy twice, then waits. */
+@keyframes cat-play {
+  0%, 16%, 32% { background-position-x: 0; }
+  8%, 24% { background-position-x: calc(-1 * var(--fw)); }
+}
+@keyframes cat-walk {
+  0% { background-position-x: 0; }
+  25% { background-position-x: calc(-1 * var(--fw)); }
+  50% { background-position-x: calc(-2 * var(--fw)); }
+  75% { background-position-x: calc(-3 * var(--fw)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat { animation: none; }
+}
