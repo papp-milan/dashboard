@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Play, Pause, Volume2, VolumeX, ExternalLink, Maximize2, Minimize2, ChevronDown, Disc3, X, Leaf, SkipBack, SkipForward } from "lucide-react"
+import { Play, Pause, Volume2, Maximize2, X, Leaf } from "lucide-react"
 
 const CHANNELS_URL = "https://api.somafm.com/channels.json"
 const BAR_COUNT = 20
@@ -239,13 +239,6 @@ export function RadioPlayer() {
         if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current)
         if (audioContextRef.current) void audioContextRef.current.close()
     }, [])
-
-    const renderPlayButton = (mobile = false) => (
-        <button type="button" onClick={togglePlayback} disabled={isLoading} aria-label={isPlaying ? "Pause" : "Play"}
-            className={mobile ? "radio-player-mobile-button flex h-12 w-12 shrink-0 items-center justify-center rounded-full" : "radio-player-desktop-button flex h-11 w-11 shrink-0 items-center justify-center rounded-full"}>
-            {isLoading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" /> : isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
-        </button>
-    )
 
     const renderEqualizer = (mobile = false) => (
         <div className="radio-equalizer min-w-0" aria-label="Audio visualizer">
