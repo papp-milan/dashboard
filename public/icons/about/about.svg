@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <mask id="about-cutout">
+      <rect width="48" height="48" fill="white"></rect>
+
+      <!-- Transparent "i" cutout -->
+      <circle cx="24" cy="13.5" r="3" fill="black"></circle>
+      <g fill="none" stroke="black" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19.5 21.5H24V35"></path>
+        <path d="M18.5 35h11"></path>
+      </g>
+    </mask>
+  </defs>
+
+  <circle cx="24" cy="24" r="24" fill="white" mask="url(#about-cutout)"></circle>
+</svg>
