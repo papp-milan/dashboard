@@ -64,7 +64,7 @@ export const BOOKS: Book[] = [
         pages: 448,
         description: "France, 1348: the plague is raging and demons walk the earth. A disgraced knight escorts a strange girl who speaks of angels through a land that heaven seems to have abandoned.",
         status: "started",
-        cover: ["#a5352f", "#f0dfb4"],
+        cover: ["#a5352f", "#1a1412"],
     },
     {
         title: "The Bad Beginning",
