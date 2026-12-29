@@ -73,6 +73,21 @@
   height: calc(5 * var(--p));
   background: #d98250;
 }
+/* A pixel tick, drawn from one art pixel and its shadows. */
+.book-spine[data-status="finished"]::after {
+  content: "";
+  position: absolute;
+  bottom: calc(12 * var(--p));
+  left: calc(50% - 2.5 * var(--p));
+  width: var(--p);
+  height: calc(2 * var(--p));
+  background: var(--band);
+  box-shadow:
+    var(--p) var(--p) var(--band),
+    calc(2 * var(--p)) 0 var(--band),
+    calc(3 * var(--p)) calc(-1 * var(--p)) var(--band),
+    calc(4 * var(--p)) calc(-2 * var(--p)) var(--band);
+}
 
 /* ---------- Open book ---------- */
 .book-overlay { position: fixed; z-index: 210; inset: 0; background: rgba(20, 14, 12, .72); animation: book-fade .2s ease; }

@@ -4,7 +4,7 @@ export interface Book {
     title: string
     author: string
     description: string
-    /* 1 to 5, in steps of a half. Left out until there is one. */
+    /* 1 to 5, in steps of a half. Left out until the book is finished. */
     rating?: number
     status: ReadingStatus
     /* Cover colour, the colour of its bands and lettering, and an optional accent band. */
@@ -48,7 +48,6 @@ export const BOOKS: Book[] = [
         title: "We Are Legion (We Are Bob)",
         author: "Dennis E. Taylor",
         description: "Software engineer Bob dies and wakes up a century later as the mind of a self-replicating space probe. He heads out to find new worlds, with more and more copies of himself. First book of the Bobiverse.",
-        rating: 3,
         status: "started",
         cover: ["#27386b", "#e8bb62"],
     },
@@ -56,7 +55,6 @@ export const BOOKS: Book[] = [
         title: "Between Two Fires",
         author: "Christopher Buehlman",
         description: "France, 1348: the plague is raging and demons walk the earth. A disgraced knight escorts a strange girl who speaks of angels through a land that heaven seems to have abandoned.",
-        rating: 2,
         status: "started",
         cover: ["#a5352f", "#f0dfb4"],
     },
