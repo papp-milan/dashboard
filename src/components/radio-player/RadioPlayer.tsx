@@ -3,6 +3,7 @@ import { Play, Pause, SkipBack, SkipForward, Volume2, Maximize2, ChevronDown, X 
 import "@fontsource/jersey-10/400.css"
 import { cn } from "@/lib/utils"
 import { StationCover } from "./StationCover"
+import { WindowView } from "@/components/window-view/WindowView"
 import { StationMenu } from "./StationMenu"
 import { useDragScroll } from "./useDragScroll"
 import "./radio-player.css"
@@ -87,7 +88,12 @@ function getTrack(data: unknown): Track | null {
     return typeof title === "string" ? { title, artist: typeof artist === "string" ? artist : "SomaFM" } : null
 }
 
-export function RadioPlayer() {
+interface RadioPlayerProps {
+    isFullscreen: boolean
+    onFullscreenChange: (open: boolean) => void
+}
+
+export function RadioPlayer({ isFullscreen, onFullscreenChange }: RadioPlayerProps) {
     const audioRef = useRef<HTMLAudioElement>(null)
     const audioContextRef = useRef<AudioContext | null>(null)
     const analyserRef = useRef<AnalyserNode | null>(null)
@@ -103,8 +109,7 @@ export function RadioPlayer() {
     const [track, setTrack] = useState<Track>({ title: "Groove Salad", artist: "SomaFM" })
     const [isPlaying, setIsPlaying] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-    const [isMobileOpen, setIsMobileOpen] = useState(false)
-    const [isFullscreen, setIsFullscreen] = useState(false)
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false)
     const [activeTab, setActiveTab] = useState("All")
     const [volume, setVolume] = useState(25)
     const [error, setError] = useState<string | null>(null)
@@ -167,7 +172,7 @@ export function RadioPlayer() {
         if (!isFullscreen) return
         const onKey = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
-                setIsFullscreen(false)
+                onFullscreenChange(false)
             }
         }
         window.addEventListener("keydown", onKey)
@@ -181,7 +186,7 @@ export function RadioPlayer() {
         setError(null)
         setTrack({ title: next.title, artist: "SomaFM" })
         setChannel(next)
-        setIsMobileOpen(false)
+        setIsDrawerOpen(false)
         if (audio) {
             const nextStream = "https://ice1.somafm.com/" + next.id + "-128-mp3"
             audio.pause()
@@ -322,7 +327,7 @@ export function RadioPlayer() {
         shelf.scrollLeft = active ? active.offsetLeft - (shelf.clientWidth - active.offsetWidth) / 2 : 0
     }, [isFullscreen, channel.id, channels, activeTab])
 
-    const openShop = () => { setIsFullscreen(true) }
+    const openShop = () => { onFullscreenChange(true) }
 
     const renderPlayButton = (className: string, size: number) => (
         <button type="button" onClick={togglePlayback} disabled={isLoading} className={className} aria-label={isPlaying ? "Pause" : "Play"}>
@@ -383,33 +388,30 @@ export function RadioPlayer() {
             />
 
             {!isFullscreen && (
-                <>
-                    <div className={cn("radio-drawer sm:hidden", isMobileOpen && "is-open")}>
-                        <button type="button" onClick={() => setIsMobileOpen((open) => !open)} className="radio-drawer-grabber"
-                            aria-label="Toggle radio player" aria-expanded={isMobileOpen}>
-                            <span />
-                        </button>
-                        <div className="radio-mini" inert={!isMobileOpen}>
-                            {renderMiniFoliage()}
-                            <div className="radio-mini-row">
-                                {renderNow()}
-                                {renderPlayButton("radio-mini-play", 18)}
-                                <button type="button" onClick={openShop} className="radio-icon-button" aria-label="Open record shop"><Maximize2 size={18} /></button>
-                            </div>
-                            <div className="radio-mini-row radio-mini-shelf" aria-label="Browse SomaFM stations">
-                                {channels.slice(0, 5).map((item) => (
-                                    <button key={item.id} type="button" onClick={() => selectChannel(item)} aria-label={"Play " + item.title}
-                                        className={cn("radio-mini-record", item.id === channel.id && "is-current")}>
-                                        <StationCover src={getThumbnail(item)} title={item.title} />
-                                    </button>
-                                ))}
-                                {renderVolume()}
-                            </div>
-                            {renderError()}
+                <div className={cn("radio-drawer", isDrawerOpen && "is-open")}>
+                    <button type="button" onClick={() => setIsDrawerOpen((open) => !open)} className="radio-drawer-grabber"
+                        aria-label="Toggle radio player" aria-expanded={isDrawerOpen}>
+                        <span />
+                    </button>
+                    <div className="radio-mini sm:hidden" inert={!isDrawerOpen}>
+                        {renderMiniFoliage()}
+                        <div className="radio-mini-row">
+                            {renderNow()}
+                            {renderPlayButton("radio-mini-play", 18)}
+                            <button type="button" onClick={openShop} className="radio-icon-button" aria-label="Open record shop"><Maximize2 size={18} /></button>
                         </div>
+                        <div className="radio-mini-row radio-mini-shelf" aria-label="Browse SomaFM stations">
+                            {channels.slice(0, 5).map((item) => (
+                                <button key={item.id} type="button" onClick={() => selectChannel(item)} aria-label={"Play " + item.title}
+                                    className={cn("radio-mini-record", item.id === channel.id && "is-current")}>
+                                    <StationCover src={getThumbnail(item)} title={item.title} />
+                                </button>
+                            ))}
+                            {renderVolume()}
+                        </div>
+                        {renderError()}
                     </div>
-
-                    <div className="radio-mini radio-mini-desktop hidden sm:block">
+                    <div className="radio-mini radio-mini-desktop hidden sm:block" inert={!isDrawerOpen}>
                         {renderMiniFoliage()}
                         <div className="radio-mini-row">
                             {renderNow()}
@@ -420,7 +422,7 @@ export function RadioPlayer() {
                         </div>
                         {renderError()}
                     </div>
-                </>
+                </div>
             )}
 
             {isFullscreen && (
@@ -435,7 +437,7 @@ export function RadioPlayer() {
                                 <span>– MUSIC CORNER –</span>
                             </div>
                             <span className="radio-sign radio-sign-open">OPEN 24/7</span>
-                            <button type="button" autoFocus onClick={() => setIsFullscreen(false)} aria-label="Close record shop" className="radio-shop-close"><X size={28} /></button>
+                            <button type="button" autoFocus onClick={() => onFullscreenChange(false)} aria-label="Close record shop" className="radio-shop-close"><X size={28} /></button>
                         </header>
 
                         <main className="radio-shop-stage">
@@ -457,7 +459,8 @@ export function RadioPlayer() {
                                 <div className="radio-board-top" aria-hidden="true">
                                     <img src="/radio/goldrecord.png" alt="" />
                                     <img src="/radio/poster.png" alt="" />
-                                    <img className="radio-cat" src="/radio/cat.png" alt="" />
+                                    <img className="radio-cat" src="/cats/sleep-calico.png" alt="" />
+                                    <img className="radio-cat-toy" src="/cats/mouse.png" alt="" />
                                 </div>
                                 <img className="radio-board-leaf" src="/radio/sprig.png" alt="" />
                                 <h2>NOW PLAYING</h2>
@@ -481,7 +484,7 @@ export function RadioPlayer() {
                             </section>
 
                             <div className="radio-window" aria-hidden="true">
-                                <img src="/radio/window.png" alt="" />
+                                <WindowView />
                                 <img className="radio-chime" src="/radio/chime.png" alt="" />
                             </div>
                         </main>

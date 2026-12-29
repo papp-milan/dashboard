@@ -1,0 +1,68 @@
+.globe-overlay { position: fixed; z-index: 210; inset: 0; background: rgba(20, 14, 12, .82); animation: globe-fade .25s ease; }
+.globe-dialog {
+  position: fixed;
+  z-index: 211;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 20px;
+  outline: none;
+  animation: globe-grow .35s ease;
+}
+.globe-canvas { position: absolute !important; inset: 0; cursor: grab; }
+.globe-canvas:active { cursor: grabbing; }
+.globe-canvas canvas { image-rendering: pixelated; }
+.globe-hint { position: relative; z-index: 1; pointer-events: none; padding: 8px 60px 0; color: #f0e8dc; text-shadow: 0 2px #2c1a16; font: 400 22px/1.1 "Jersey 10", ui-monospace, monospace; letter-spacing: .04em; text-align: center; }
+.globe-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(33, 29, 26, .72);
+  color: #fff;
+}
+.globe-close:hover { background: #7a492f; }
+
+.globe-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(100%, 560px);
+  flex: none;
+  gap: 4px;
+  padding: 16px 22px;
+  border: 3px solid var(--wood-ink);
+  box-shadow: inset 0 3px var(--wood-hi);
+}
+.globe-dial { display: grid; grid-template-columns: 74px minmax(0, 1fr) 122px; gap: 14px; font: 400 23px/1 var(--pixel-font); letter-spacing: .03em; }
+.globe-panel .globe-dial input { width: 100%; }
+.globe-dial strong { color: var(--radio-text); font-weight: 400; }
+.globe-live {
+  justify-self: center;
+  margin-top: 8px;
+  padding: 7px 16px 8px;
+  border: 2px solid var(--wood-ink);
+  border-radius: 6px;
+  background: var(--wood-dark);
+  color: var(--radio-cream);
+  font: 400 21px/1 var(--pixel-font);
+  letter-spacing: .03em;
+}
+.globe-live:hover { background: #63392a; }
+.globe-live[aria-pressed="true"] { background: var(--radio-cream); color: var(--wood-ink); }
+
+@keyframes globe-fade { from { opacity: 0; } }
+@keyframes globe-grow { from { opacity: 0; transform: scale(.85); } }
+@media (max-width: 560px) {
+  .globe-panel { padding: 12px 14px; }
+  .globe-dial { grid-template-columns: 62px minmax(0, 1fr) 108px; gap: 10px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-overlay, .globe-dialog { animation: none; }
+}

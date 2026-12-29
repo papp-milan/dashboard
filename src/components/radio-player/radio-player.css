@@ -131,14 +131,6 @@
   box-shadow: inset 0 3px var(--wood-dark), 0 -3px var(--wood-ink);
   image-rendering: pixelated;
 }
-.radio-mini-desktop {
-  position: fixed;
-  z-index: 50;
-  bottom: 0;
-  left: 50%;
-  width: 740px;
-  transform: translateX(-50%);
-}
 .radio-mini-row {
   position: relative;
   display: flex;
@@ -253,23 +245,49 @@
 .radio-mini-foliage .leaf-r5 { top: -17px; right: 84px; width: 40px; }
 .radio-mini-foliage .leaf-r6 { right: 150px; bottom: -18px; width: 46px; }
 
-/* Leave room for the dashboard links in the bottom-left corner. */
 @media (max-width: 1180px) {
-  .radio-mini-desktop { right: 76px; left: 220px; width: auto; transform: none; }
+  .radio-mini-desktop :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2) { display: none; }
 }
 @media (max-width: 860px) {
-  .radio-mini-desktop { right: 12px; left: 170px; padding-inline: 16px; }
-  .radio-mini-desktop .radio-equalizer,
-  .radio-mini-desktop :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2) { display: none; }
-  .radio-mini-desktop .radio-mini-row { gap: 12px; }
-  .radio-mini-desktop .radio-volume input { width: 70px; }
+  .radio-mini-desktop .radio-equalizer { display: none; }
 }
 
-/* ---------- Mobile drawer ---------- */
+/* ---------- Quick links popover ---------- */
+.quick-links {
+  position: relative;
+  padding: 18px 14px 14px;
+  border: 3px solid var(--wood-ink);
+  border-radius: 0;
+  box-shadow: inset 0 3px var(--wood-hi), inset 0 6px var(--wood-dark), 0 10px 26px rgba(0, 0, 0, .45);
+}
+.quick-links-title { margin-bottom: 4px; padding: 0 8px; color: var(--radio-cream); font: 400 22px/1 var(--pixel-font); }
+.quick-links-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.quick-links-item svg { color: var(--radio-cream); }
+.quick-links-item:is(:hover, :focus-visible) { background: rgba(243, 211, 160, .12); }
+.quick-links-item:focus-visible { outline: 2px solid var(--radio-cream); }
+.quick-links-foliage { pointer-events: none; }
+.quick-links-foliage img { position: absolute; }
+.quick-links-foliage .leaf-tr { top: -40px; right: -42px; width: 81px; transform: scaleX(-1); }
+.quick-links-foliage .leaf-tl { top: -26px; left: -18px; width: 46px; }
+.quick-links-foliage .leaf-t { top: -24px; left: 22px; width: 46px; transform: scaleX(-1); }
+.quick-links-foliage .leaf-br { right: -40px; bottom: -8px; width: 60px; transform: scaleX(-1); }
+.quick-links-foliage .leaf-bl { bottom: -18px; left: -20px; width: 46px; }
+
+/* ---------- Drawer ---------- */
 .radio-drawer {
   position: fixed;
   z-index: 50;
   inset: auto 0 0;
+  width: min(740px, 100%);
+  margin-inline: auto;
   transform: translateY(calc(100% - 28px));
   transition: transform .35s ease;
   pointer-events: none;
@@ -289,15 +307,21 @@
   background: var(--wood);
 }
 .radio-drawer-grabber span { width: 40px; height: 4px; background: var(--radio-cream); }
-.radio-drawer .radio-mini { position: relative; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
-.radio-drawer .radio-mini-row { gap: 10px; }
-.radio-drawer :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2, .leaf-l6, .leaf-r6) { display: none; }
+.radio-drawer .radio-mini { position: relative; }
+/* The big bushes would stick out above the screen edge while the drawer is closed. */
+.radio-mini-desktop :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2) { transition: opacity .25s ease; }
+.radio-drawer:not(.is-open) :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2) { opacity: 0; }
 .radio-mini-shelf { margin-top: 14px; }
 .radio-mini-record { width: 38px; flex: none; }
 .radio-mini-record.is-current { outline: 3px solid #ffd43b; }
 .radio-mini-record .station-cover-fallback { font-size: 7px; }
-.radio-drawer .radio-volume { min-width: 0; flex: 1; gap: 6px; }
-.radio-drawer .radio-volume input { width: 100%; }
+@media (max-width: 639px) {
+  .radio-drawer .radio-mini { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .radio-drawer .radio-mini-row { gap: 10px; }
+  .radio-drawer :is(.leaf-l1, .leaf-l2, .leaf-r1, .leaf-r2, .leaf-l6, .leaf-r6) { display: none; }
+  .radio-drawer .radio-volume { min-width: 0; flex: 1; gap: 6px; }
+  .radio-drawer .radio-volume input { width: 100%; }
+}
 
 /* ---------- Fullscreen shop ---------- */
 .radio-shop {
@@ -485,6 +509,7 @@
 .radio-board-top img:nth-child(1) { width: calc(24 * var(--p)); margin-bottom: calc(3 * var(--p)); }
 .radio-board-top img:nth-child(2) { width: calc(19 * var(--p)); margin-bottom: calc(3 * var(--p)); }
 .radio-board-top img:nth-child(3) { width: calc(38 * var(--p)); margin: 0 calc(8 * var(--p)) calc(-1 * var(--p)) auto; }
+.radio-board-top .radio-cat-toy { position: absolute; right: calc(49 * var(--p)); bottom: 0; width: calc(20 * var(--p)); }
 .radio-cat { transform-origin: bottom; animation: radio-breathe 4s ease-in-out infinite; }
 @keyframes radio-breathe {
   0%, 100% { transform: scaleY(1); }
@@ -527,7 +552,6 @@
 .radio-board .radio-volume input { width: 100px; }
 
 .radio-window { position: relative; width: calc(58 * var(--p)); flex: none; align-self: flex-end; margin-bottom: calc(6 * var(--p)); }
-.radio-window > img:first-child { width: 100%; }
 .radio-chime {
   position: absolute;
   top: calc(4 * var(--p));
@@ -645,6 +669,10 @@
   .radio-board { width: 580px; padding: 26px 34px 24px; }
   .radio-board-info h1 { font-size: 32px; }
   .radio-board-controls { margin-top: 20px; }
+}
+/* Large monitors: scale the whole scene (radio and about) up so it fills the room. */
+@media (min-width: 2400px) and (min-height: 1280px) {
+  .radio-shop-scene { zoom: 1.1; }
 }
 @media (max-width: 1380px) {
   .radio-window { display: none; }
