@@ -17,12 +17,31 @@ const STATUS: Record<ReadingStatus, { label: string; Icon: typeof Check }> = {
     "not-started": { label: "Not started yet", Icon: Bookmark },
 }
 
-/* Size follows from the title, so a book looks the same on every visit. */
+/* As in a library, a leading article does not count: "The Martian" stands under M. */
+function getSortTitle(book: Book) {
+    return book.title.replace(/^(the|an?) /i, "")
+}
+
+function getLetter(book: Book) {
+    return getSortTitle(book)[0].toUpperCase()
+}
+
+const SORTED_BOOKS = [...BOOKS].sort((a, b) => getSortTitle(a).localeCompare(getSortTitle(b), "en"))
+
+/* Spine width in art pixels. */
+function getThickness(pages: number) {
+    if (pages <= 200) return 9
+    if (pages <= 500) return 14
+    if (pages <= 800) return 21
+    return 30
+}
+
+/* Height follows from the title, so a book looks the same on every visit. */
 function getLook(book: Book) {
     let hash = 7
     for (const char of book.title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
     const [cover, band, accent = band] = book.cover
-    return { "--cover": cover, "--band": band, "--accent": accent, "--w": 11 + (hash >>> 8) % 7, "--h": 40 + (hash >>> 12) % 13 } as CSSProperties
+    return { "--cover": cover, "--band": band, "--accent": accent, "--w": getThickness(book.pages), "--h": 40 + (hash >>> 12) % 13 } as CSSProperties
 }
 
 function OpenBook({ book }: { book: Book }) {
@@ -94,8 +113,11 @@ export function Bookshelf({ open, onClose }: { open: boolean; onClose: () => voi
                                 </div>
                                 <TooltipProvider>
                                     <ul>
-                                        {BOOKS.map((item) => (
+                                        {SORTED_BOOKS.map((item, index) => (
                                             <li key={item.title}>
+                                                {(index === 0 || getLetter(SORTED_BOOKS[index - 1]) !== getLetter(item)) && (
+                                                    <span className="book-marker" aria-hidden="true">{getLetter(item)}</span>
+                                                )}
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
                                                         <button
