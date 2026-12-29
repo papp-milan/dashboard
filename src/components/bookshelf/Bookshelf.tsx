@@ -1,9 +1,9 @@
 import { useRef, useState, type CSSProperties } from "react"
 import { Dialog } from "radix-ui"
-import { Bookmark, Check, Star, X } from "lucide-react"
+import { Bookmark, BookOpen, Check, Star, X } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Cat, CatProp } from "@/components/cats/Cat"
-import { BOOKS, type Book } from "./books"
+import { BOOKS, type Book, type ReadingStatus } from "./books"
 import "./bookshelf.css"
 
 const FOLIAGE = [
@@ -11,15 +11,23 @@ const FOLIAGE = [
     ["crown", "is-crown-l"], ["crown", "is-crown-c"], ["crown", "is-crown-r"], ["bush", "is-bush-l"], ["bush", "is-bush-r"],
 ]
 
+const STATUS: Record<ReadingStatus, { label: string; Icon: typeof Check }> = {
+    finished: { label: "Finished", Icon: Check },
+    started: { label: "Started", Icon: BookOpen },
+    "not-started": { label: "Not started yet", Icon: Bookmark },
+}
+
 /* Size follows from the title, so a book looks the same on every visit. */
 function getLook(book: Book) {
     let hash = 7
     for (const char of book.title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-    const [cover, band] = book.cover
-    return { "--cover": cover, "--band": band, "--w": 11 + (hash >>> 8) % 7, "--h": 40 + (hash >>> 12) % 13 } as CSSProperties
+    const [cover, band, accent = band] = book.cover
+    return { "--cover": cover, "--band": band, "--accent": accent, "--w": 11 + (hash >>> 8) % 7, "--h": 40 + (hash >>> 12) % 13 } as CSSProperties
 }
 
 function OpenBook({ book }: { book: Book }) {
+    const { rating } = book
+    const { label, Icon } = STATUS[book.status]
     return (
         <div className="book-spread" style={getLook(book)}>
             <div className="book-page book-page-right">
@@ -29,17 +37,19 @@ function OpenBook({ book }: { book: Book }) {
                 <div className="book-page book-page-left">
                     <Dialog.Title>{book.title}</Dialog.Title>
                     <p className="book-author">{book.author}</p>
-                    <div className="book-rating" role="img" aria-label={`Rated ${book.rating} out of 5`}>
-                        {[1, 2, 3, 4, 5].map((star) => (
-                            <span key={star}>
-                                <Star size={20} fill={star <= book.rating ? "currentColor" : "none"} />
-                                {star - .5 === book.rating && <Star className="book-half-star" size={20} fill="currentColor" />}
-                            </span>
-                        ))}
-                    </div>
+                    {rating !== undefined && (
+                        <div className="book-rating" role="img" aria-label={`Rated ${rating} out of 5`}>
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <span key={star}>
+                                    <Star size={20} fill={star <= rating ? "currentColor" : "none"} />
+                                    {star - .5 === rating && <Star className="book-half-star" size={20} fill="currentColor" />}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                     <p className="book-status">
-                        {book.finished ? <Check size={18} /> : <Bookmark size={18} />}
-                        {book.finished ? "Finished" : "Not finished yet"}
+                        <Icon size={18} />
+                        {label}
                     </p>
                 </div>
                 <div className="book-cover" aria-hidden="true"><span>{book.title}</span></div>
@@ -66,7 +76,7 @@ export function Bookshelf({ open, onClose }: { open: boolean; onClose: () => voi
                         <header className="radio-shop-header">
                             <div className="radio-sign">
                                 <Dialog.Title asChild><strong>BOOKSHELF</strong></Dialog.Title>
-                                <span>– WHAT I'VE READ –</span>
+                                <span>– READ & TO READ –</span>
                             </div>
                             <Dialog.Close autoFocus aria-label="Back to the café" className="radio-shop-close"><X size={28} /></Dialog.Close>
                         </header>
@@ -92,7 +102,7 @@ export function Bookshelf({ open, onClose }: { open: boolean; onClose: () => voi
                                                             type="button"
                                                             className="book-spine"
                                                             style={getLook(item)}
-                                                            data-finished={item.finished}
+                                                            data-status={item.status}
                                                             aria-label={item.title}
                                                             /* Focus returning from a closed book should not pop the tooltip up. */
                                                             onFocus={(event) => { if (isReturning.current) event.preventDefault() }}
