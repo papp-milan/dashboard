@@ -52,6 +52,20 @@
   box-shadow: 0 0 0 3px var(--wood-ink);
 }
 .bookshelf-case li { display: flex; height: var(--row); align-items: flex-end; padding-bottom: calc(6 * var(--p)); }
+/* Letter card in front of the first book of each letter; shares its list item, so the two never wrap apart. */
+.book-marker {
+  display: grid;
+  width: calc(7 * var(--p));
+  height: calc(20 * var(--p));
+  flex: none;
+  place-items: center;
+  margin-right: var(--p);
+  border: var(--p) solid var(--wood-ink);
+  background: #f3d3a0;
+  box-shadow: inset 0 calc(-1 * var(--p)) var(--wood-hi);
+  color: var(--wood-ink);
+  font: 400 calc(8 * var(--p))/1 "Jersey 10", ui-monospace, monospace;
+}
 
 .book-spine {
   position: relative;
